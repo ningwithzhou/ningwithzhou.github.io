@@ -21,7 +21,7 @@
   <div class="forest-art" id="forestArt" aria-label="寻找林间小鸟"></div>
   <div class="cover-edge"><span>自然观察 · 一次相遇一则记录</span><span id="journeyProgress">林间寻鸟 · 0 / 10</span></div>
   <div class="bird-pop" id="birdPop" aria-live="polite"></div>
-  <div class="cover-intro" id="coverIntro" hidden><div class="intro-inner"><span class="kicker">FIELD GUIDE · 2015—2025</span><p>林中已发现</p><div class="intro-count"><b id="foundNumber">00</b><small>/ 40</small></div><div id="foundChips"></div><button id="enterGuide" class="intro-button">打开观测图鉴 <i class="ph ph-arrow-right"></i></button></div></div>
+  <div class="cover-intro" id="coverIntro" hidden><div class="intro-inner"><span class="kicker">FIELD GUIDE · 2015—2025</span><p>寻鸟旅程完成 · 已发现的鸟</p><div class="intro-count"><b id="foundNumber">00</b><small>/ 40</small></div><div id="foundChips" aria-label="已发现鸟种"></div><button id="enterGuide" class="intro-button">打开寻鸟图鉴 <i class="ph ph-arrow-right"></i></button><small class="intro-hint">图鉴可搜索鸟名，也可按地区筛选</small></div></div>
 </section>
 <section class="guide" id="guide" hidden>
   <header class="site-nav"><a class="nav-brand" href="#cover"><i class="ph ph-bird"></i><span>林间寻鸟</span></a><div class="nav-label">FIELD NOTES &nbsp; / &nbsp; 中国常见鸟类</div><button id="backCover"><i class="ph ph-tree"></i> 回到林间</button></header>
@@ -29,7 +29,7 @@
     <div class="guide-title"><div><div class="kicker"><i class="ph ph-leaf"></i> FIELD GUIDE &nbsp; / &nbsp; 01—40</div><h1>一只鸟，一次相遇。</h1><p>在图鉴里选一只鸟，再循着地点与日期，找回它出现的片刻。</p></div><div class="year-note">观测窗口<b>2015 — 2025</b></div></div>
     <div class="guide-layout">
       <aside class="guide-aside">
-        <div class="filter-block"><label for="birdSearch">寻一只鸟</label><div class="search-box"><i class="ph ph-magnifying-glass"></i><input id="birdSearch" placeholder="输入鸟名或学名" autocomplete="off"></div></div>
+        <div class="filter-block"><label for="birdSearch">寻一只鸟</label><div class="search-box"><i class="ph ph-magnifying-glass"></i><input id="birdSearch" placeholder="输入鸟名或学名" autocomplete="off"></div><button class="seen-filter" id="seenFilter" aria-pressed="false">只看已发现</button></div>
         <div class="filter-block"><div class="filter-heading"><label for="province">选择省份</label><button id="resetFilters">重置</button></div><div class="select-wrap"><select id="province"><option value="">全部地区</option></select><i class="ph ph-caret-down"></i></div></div>
         <div class="filter-block"><div class="filter-heading"><span>发现 <b id="visibleCount">40</b> 种</span><span>共 40 种</span></div><div class="bird-list" id="birdList"></div></div>
         <p class="aside-note"><i class="ph ph-info"></i> 列表照片与鸟种介绍来自 iNaturalist，具体记录来自 GBIF。</p>

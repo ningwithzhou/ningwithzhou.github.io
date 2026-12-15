@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const { birds, sources, stats } = atlas;
-const memory = { species: 1, region: "", year: "all", month: "all", query: "", found: new Set(JSON.parse(localStorage.getItem("forest-found") || "[]")), visible: 16 };
+const memory = { species: 1, region: "", year: "all", month: "all", query: "", onlyFound: false, found: new Set(JSON.parse(localStorage.getItem("forest-found") || "[]")), visible: 16 };
 const cache = new Map();
 const loadedPhotos = new Set();
 const photoUrls = new Map();
@@ -74,6 +74,12 @@ function renderAdventure() {
     $("#journeySubtitle").textContent = "四段旅程，四十次相遇。你已走过林间、水岸、田野与山地。";
     $("#journeyInstruction").textContent = "所有寻鸟地点都已点亮";
     $("#journeyProgress").textContent = "40 / 40 · 寻鸟完成";
+    $("#coverIntro").hidden = journeyState.pendingBird !== null;
+    if (journeyState.pendingBird === null) {
+      const discovered = birds.filter(item => memory.found.has(item.id));
+      $("#foundNumber").textContent = String(discovered.length).padStart(2, "0");
+      $("#foundChips").innerHTML = discovered.map(item => '<button class="found-chip" data-seen-bird="' + item.id + '" title="查看 ' + escapeHtml(item.name) + ' 图鉴">' + escapeHtml(item.name) + '</button>').join("");
+    }
     if (journeyState.pendingBird !== null) {
       const item = birds.find(candidate => candidate.id === journeyState.pendingBird);
       $("#birdPop").className = "bird-pop reveal";
@@ -83,6 +89,7 @@ function renderAdventure() {
     $("#birdPop").classList.remove("reveal");
     return;
   }
+  $("#coverIntro").hidden = true;
   cover.className = "cover " + (stage.className === "forest" ? "forest" : "journey-landscape journey-" + stage.className);
   cover.dataset.habitat = stage.className;
   const coverCredit = $("#coverCredit");
@@ -150,7 +157,7 @@ function openEncounter() {
 }
 function selectBird(id) { memory.species = id; const item = bird(); const available = availableAreas(item); if (!available.includes(memory.region)) memory.region = available[0] || item.regions[0] || ""; memory.year = "all"; memory.month = "all"; memory.visible = 16; renderAll(); }
 function renderProvince() { const areas = [...new Set(birds.flatMap(item => item.regions))].filter(area => area !== "苏鲁交界").sort((a,b) => a.localeCompare(b, "zh-CN")); $("#province").innerHTML = '<option value="">全部地区</option>' + areas.map(area => '<option value="' + escapeHtml(area) + '">' + escapeHtml(area) + "</option>").join(""); $("#province").value = memory.region; }
-function renderList() { const query = memory.query.toLocaleLowerCase(); const rows = birds.filter(item => (!query || (item.name + item.latin).toLocaleLowerCase().includes(query)) && (!memory.region || item.regions.includes(memory.region))); $("#visibleCount").textContent = rows.length; $("#birdList").innerHTML = rows.map(item => '<button class="bird-row ' + (item.id === memory.species ? "selected" : "") + '" data-bird="' + item.id + '"><span class="thumb"><img data-photo="' + item.id + '" alt="" loading="lazy"><b>' + String(item.id).padStart(2,"0") + '</b></span><span><strong>' + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + "</i></span><em>" + (memory.found.has(item.id) ? "已发现" : "") + "</em></button>").join("") || '<div class="empty-filter">没有匹配的鸟</div>'; document.querySelectorAll("#birdList img[data-photo]").forEach(image => photoObserver.observe(image)); }
+function renderList() { const query = memory.query.toLocaleLowerCase(); const rows = birds.filter(item => (!query || (item.name + item.latin).toLocaleLowerCase().includes(query)) && (!memory.region || item.regions.includes(memory.region)) && (!memory.onlyFound || memory.found.has(item.id))); $("#visibleCount").textContent = rows.length; $("#seenFilter").classList.toggle("active", memory.onlyFound); $("#seenFilter").setAttribute("aria-pressed", String(memory.onlyFound)); $("#birdList").innerHTML = rows.map(item => '<button class="bird-row ' + (item.id === memory.species ? "selected" : "") + '" data-bird="' + item.id + '"><span class="thumb"><img data-photo="' + item.id + '" alt="" loading="lazy"><b>' + String(item.id).padStart(2,"0") + '</b></span><span><strong>' + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + "</i></span><em>" + (memory.found.has(item.id) ? "已发现" : "") + "</em></button>").join("") || '<div class="empty-filter">没有匹配的鸟</div>'; document.querySelectorAll("#birdList img[data-photo]").forEach(image => photoObserver.observe(image)); }
 function renderCard() {
   const item = bird();
   const seen = memory.found.has(item.id);
@@ -214,9 +221,25 @@ $("#recordYear").addEventListener("change", event => { memory.year = event.targe
 $("#yearChart").addEventListener("click", event => { const button=event.target.closest("[data-year]"); if (!button) return; memory.year=memory.year===button.dataset.year?"all":button.dataset.year; memory.month="all"; memory.visible=16; renderCard(); renderRecords(); });
 $("#monthChart").addEventListener("click", event => { const button=event.target.closest("[data-month]"); if (!button) return; memory.month=memory.month===button.dataset.month?"all":button.dataset.month; memory.visible=16; renderRecords(); });
 $("#speciesCard").addEventListener("click", event => { const button = event.target.closest("[data-area]"); if (button) { memory.region = button.dataset.area; renderAll(); } });
-$("#resetFilters").onclick = () => { memory.query = ""; memory.region = ""; $("#birdSearch").value = ""; renderAll(); };
+$("#resetFilters").onclick = () => { memory.query = ""; memory.region = ""; memory.onlyFound = false; $("#birdSearch").value = ""; renderAll(); };
+$("#seenFilter").onclick = () => { memory.onlyFound = !memory.onlyFound; renderList(); };
 $("#loadMore").onclick = () => { memory.visible += 16; renderRecords(); };
 $("#birdPop").addEventListener("click", event => { if (event.target.closest("#openEncounter")) openEncounter(); });
+$("#foundChips").addEventListener("click", event => {
+  const chip = event.target.closest("[data-seen-bird]");
+  if (!chip) return;
+  memory.onlyFound = true;
+  selectBird(Number(chip.dataset.seenBird));
+  $("#guide").hidden = false;
+  $("#guide").scrollIntoView({ behavior: "smooth" });
+});
+$("#enterGuide").onclick = () => {
+  memory.onlyFound = true;
+  const firstFound = birds.find(item => memory.found.has(item.id));
+  if (firstFound) selectBird(firstFound.id);
+  $("#guide").hidden = false;
+  $("#guide").scrollIntoView({ behavior: "smooth" });
+};
 $("#backCover").onclick = () => {
   $("#guide").hidden = true;
   renderAdventure();

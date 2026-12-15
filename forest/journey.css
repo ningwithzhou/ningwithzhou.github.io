@@ -95,7 +95,78 @@
   text-align: left;
 }
 
+.intro-inner {
+  width: min(680px, calc(100vw - 40px));
+  padding: 28px 0;
+}
+
+.intro-inner > p {
+  margin: 12px 0 0;
+}
+
+#foundChips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  max-height: min(28vh, 220px);
+  margin: 0 auto 20px;
+  overflow: auto;
+  padding: 3px;
+}
+
+.found-chip {
+  border: 1px solid #e6d8ad66;
+  border-radius: 2px;
+  padding: 7px 5px;
+  background: #f7f1df14;
+  color: #f8f2e2;
+  font-size: 11px;
+}
+
+.found-chip:hover,
+.found-chip:focus-visible {
+  background: #d8be70;
+  color: #18251b;
+}
+
+.intro-button {
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.intro-hint {
+  display: block;
+  margin-top: 11px;
+  color: #f1eee0c9;
+  font-size: 10px;
+}
+
+.seen-filter {
+  margin-top: 9px;
+  padding: 6px 9px;
+  border: 1px solid #9aab974d;
+  background: transparent;
+  color: #68776b;
+  font-size: 10px;
+}
+
+.seen-filter.active {
+  border-color: #967337;
+  background: #e6dcc5;
+  color: #574824;
+}
+
 @media (max-width: 600px) {
+  .cover-intro {
+    overflow-y: auto;
+    padding: 20px 0;
+  }
+
+  #foundChips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 30vh;
+  }
+
   .journey-instruction {
     width: calc(100% - 40px);
     text-align: center;
