@@ -3,14 +3,36 @@ const { birds, sources, stats } = atlas;
 const memory = { species: 1, region: "", year: "all", month: "all", query: "", found: new Set(JSON.parse(localStorage.getItem("forest-found") || "[]")), visible: 16 };
 const cache = new Map();
 const loadedPhotos = new Set();
+const photoUrls = new Map();
 const photoObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { photo(Number(entry.target.dataset.photo)); photoObserver.unobserve(entry.target); } }), {root:document.getElementById("birdList"),rootMargin:"140px"});
 
 const format = n => new Intl.NumberFormat("zh-CN").format(n || 0);
 const escapeHtml = value => { const span = document.createElement("span"); span.textContent = value || ""; return span.innerHTML; };
 function bird() { return birds.find(item => item.id === memory.species); }
 function keyFor(area) { const item = bird(); return item.id + "-" + item.regions.indexOf(area); }
-function photo(id) { if (loadedPhotos.has(id)) return; loadedPhotos.add(id); const script = document.createElement("script"); script.src = "photo-" + id + ".js"; document.head.append(script); }
-window.portrait = (id, url) => document.querySelectorAll('[data-photo="' + id + '"]').forEach(image => { image.src = url; image.classList.add("loaded"); });
+function showPortrait(id, url) {
+  photoUrls.set(id, url);
+  document.querySelectorAll('[data-photo="' + id + '"]').forEach(image => {
+    image.src = url;
+    image.classList.add("loaded");
+  });
+}
+function photo(id) {
+  const cachedUrl = photoUrls.get(id);
+  if (cachedUrl) {
+    document.querySelectorAll('[data-photo="' + id + '"]').forEach(image => {
+      image.src = cachedUrl;
+      image.classList.add("loaded");
+    });
+    return;
+  }
+  if (loadedPhotos.has(id)) return;
+  loadedPhotos.add(id);
+  const script = document.createElement("script");
+  script.src = "photo-" + id + ".js";
+  document.head.append(script);
+}
+window.portrait = showPortrait;
 window.observations = (key, payload) => { try { const bytes = Uint8Array.from(atob(payload), c => c.charCodeAt(0)); const rows = JSON.parse(new TextDecoder().decode(window.fflate.gunzipSync(bytes))); cache.set(key, rows); renderRecords(); } catch (error) { showToast("记录文件读取失败"); } };
 function showToast(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
 function availableAreas(item) { return item.regions.filter(area => obsIndex[item.id + "-" + item.regions.indexOf(area)]); }
