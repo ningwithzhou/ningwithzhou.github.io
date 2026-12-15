@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111c16"><meta name="description" content="交互发现中国常见小鸟，并查看 GBIF 的逐条观测时间与坐标。">
+<title>林间寻鸟 | 中国常见鸟类观测手记</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ctext y='.9em' font-size='64'%3E%E9%B8%9F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="icons.css"><link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="details.css">
+</head>
+<body>
+<main>
+<section class="cover forest" id="cover" aria-label="互动封面">
+  <div class="cover-grain"></div><div class="cover-header">
+    <a class="brand" href="#" aria-label="回到首页"><span class="brand-mark"><i class="ph ph-bird"></i></span>FIELD NOTES&nbsp; / &nbsp;CHINA</a>
+  </div>
+  <div class="cover-copy"><p class="eyebrow"><i class="ph ph-compass"></i> 自然观察图鉴&nbsp;&nbsp; / &nbsp;&nbsp;2015—2025</p>
+    <div class="lettering" aria-label="林间寻鸟" role="img"></div>
+    <p class="cover-subtitle">从一处光影开始，遇见中国的常见小鸟。</p>
+    <button class="discover" id="discover"><span class="discover-icon"><i class="ph ph-binoculars"></i></span><span>走进树林</span><i class="ph ph-arrow-right"></i></button>
+  </div>
+  <div class="forest-instruction"><span class="pulse"></span> 点一点林中的微光，寻找藏起来的鸟</div>
+  <div class="forest-art" id="forestArt" aria-label="寻找林间小鸟"></div>
+  <div class="cover-edge"><span>自然观察 · 一次相遇一则记录</span><span>向下探索 <i class="ph ph-arrow-down"></i></span></div>
+  <div class="bird-pop" id="birdPop" aria-live="polite"></div>
+  <div class="cover-intro" id="coverIntro" hidden><div class="intro-inner"><span class="kicker">FIELD GUIDE · 2015—2025</span><p>林中已发现</p><div class="intro-count"><b id="foundNumber">00</b><small>/ 40</small></div><div id="foundChips"></div><button id="enterGuide" class="intro-button">打开观测图鉴 <i class="ph ph-arrow-right"></i></button></div></div>
+</section>
+<section class="guide" id="guide">
+  <header class="site-nav"><a class="nav-brand" href="#cover"><i class="ph ph-bird"></i><span>林间寻鸟</span></a><div class="nav-label">FIELD NOTES &nbsp; / &nbsp; 中国常见鸟类</div><button id="backCover"><i class="ph ph-tree"></i> 回到林间</button></header>
+  <div class="page-wrap">
+    <div class="guide-title"><div><div class="kicker"><i class="ph ph-leaf"></i> FIELD GUIDE &nbsp; / &nbsp; 01—40</div><h1>一只鸟，一次相遇。</h1><p>在图鉴里选一只鸟，再循着地点与日期，找回它出现的片刻。</p></div><div class="year-note">观测窗口<b>2015 — 2025</b></div></div>
+    <div class="guide-layout">
+      <aside class="guide-aside">
+        <div class="filter-block"><label for="birdSearch">寻一只鸟</label><div class="search-box"><i class="ph ph-magnifying-glass"></i><input id="birdSearch" placeholder="输入鸟名或学名" autocomplete="off"></div></div>
+        <div class="filter-block"><div class="filter-heading"><label for="province">选择省份</label><button id="resetFilters">重置</button></div><div class="select-wrap"><select id="province"><option value="">全部地区</option></select><i class="ph ph-caret-down"></i></div></div>
+        <div class="filter-block"><div class="filter-heading"><span>发现 <b id="visibleCount">40</b> 种</span><span>共 40 种</span></div><div class="bird-list" id="birdList"></div></div>
+        <p class="aside-note"><i class="ph ph-info"></i> 列表照片与鸟种介绍来自 iNaturalist，具体记录来自 GBIF。</p>
+      </aside>
+      <div class="content">
+        <article class="species-card" id="speciesCard"></article>
+        <section class="observation-section">
+          <div class="observations-heading"><div><div class="kicker">FIELD OBSERVATIONS</div><h2>一条记录，一个坐标。</h2><p id="recordCaption">选择有记录的地区，查看观测日期和地点。</p></div><span class="record-pill" id="recordPill"><i class="ph ph-map-pin"></i> GBIF RECORDS</span></div>
+          <div class="observation-filters">
+            <div><label for="recordRegion">地区</label><div class="select-wrap"><select id="recordRegion"></select><i class="ph ph-caret-down"></i></div></div>
+            <div><label for="recordYear">年份</label><div class="select-wrap"><select id="recordYear"></select><i class="ph ph-caret-down"></i></div></div>
+            <div class="active-count"><span id="activeCount">0</span><small>条可见记录</small></div>
+          </div>
+          <section class="timeline" aria-label="逐年逐月观察时间轴">
+            <div class="timeline-head"><div><div class="kicker">OBSERVATION TIMELINE</div><h3>沿时间，寻找相遇。</h3></div><span>图表基于本页已取得的样本</span></div>
+            <div id="yearChart" class="year-chart"></div>
+            <p class="timeline-note">灰色年份表示尚无已下载样本，不代表当地没有鸟类记录。</p>
+            <div class="month-chart-title"><span id="monthChartTitle">每月的记录</span><span>选择月份筛选记录</span></div>
+            <div id="monthChart" class="month-chart"></div>
+          </section>
+          <div id="mapWrap" class="map-wrap"><svg id="map" viewBox="0 0 590 380" role="img" aria-label="中国各省以及观测坐标分布"></svg><div class="map-legend"><span><i></i>观测记录坐标</span><span id="mapCoordinateNote">坐标与日期来自 GBIF</span></div></div>
+          <div id="recordList" class="record-list"></div>
+          <button class="load-more" id="loadMore" hidden>继续加载记录 <i class="ph ph-arrow-down"></i></button>
+          <p class="record-footnote" id="recordFootnote"><b>数据来源与范围</b><br>数据来自 GBIF，覆盖表中 40 种鸟、约定地区和 2015—2025 年。筛选人工观察、物种已出现且有坐标的记录。共处理 144,364 条通过检查的记录，其中 124,975 条来自已完成分页下载的原始文件。<br><b>未完成部分</b><br>GBIF 对未完成的鸟种、地区和年份查询曾返回限流。对应查询只保存接口返回的前 12 条，或尚无可用下载记录。因此图表和页面数字只反映目前保存的记录样本，不能当作完整年度数量。灰色年份也不代表当地没有这种鸟。<br><b>记录核对</b><br>每条记录可打开 GBIF 原始页面。日期、时刻、地点和坐标取自本地保存的原始字段。无效日期已排除。省界示意来自 GADM 4.1。</p>
+        </section>
+        <footer class="site-footer"><div class="footer-colophon">林间寻鸟 <span>一个关于鸟与时间的标本室</span></div><div><span>观察记录来自 GBIF，鸟类照片来自 iNaturalist，封面森林来自 Unsplash</span><a href="https://www.gbif.org/occurrence/search" target="_blank" rel="noopener">核对原始记录 <i class="ph ph-arrow-up-right"></i></a></div></footer>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script src="fflate.js"></script><script src="catalog.js"></script><script src="obs-index.js"></script><script src="photo-index.js"></script><script src="provinces.js"></script><script src="app.js"></script>
+</body></html>
