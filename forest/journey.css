@@ -10,43 +10,53 @@
   z-index: 3;
 }
 
-.journey-landscape::before {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  content: "";
-  transition: background 1.2s ease;
+.cover.journey-water {
+  background-image: url("assets/water.jpg");
+  background-position: center 55%;
 }
 
-.journey-water::before {
-  background:
-    linear-gradient(180deg, #173b3b 0%, #315b56 38%, #758978 57%, #365b50 58%, #172e2c 100%),
-    radial-gradient(ellipse at 76% 22%, #dfd3a6 0 2%, transparent 2.3%),
-    linear-gradient(160deg, transparent 47%, #9ca58e 48% 53%, transparent 54%);
-  background-blend-mode: screen, normal, normal;
+.cover.journey-fields {
+  background-image: url("assets/fields.jpg");
+  background-position: center 78%;
 }
 
-.journey-fields::before {
-  background:
-    linear-gradient(180deg, #364b37 0%, #758052 48%, #a68d51 68%, #3d4831 100%),
-    repeating-linear-gradient(100deg, transparent 0 38px, #d3bd75 39px 41px, transparent 42px 76px),
-    radial-gradient(ellipse at 72% 35%, #e1c981 0 2%, transparent 2.3%);
-  background-blend-mode: screen, soft-light, normal;
-}
-
-.journey-mountains::before {
-  background:
-    linear-gradient(180deg, #293d45 0%, #647879 42%, #9d9a7b 67%, #34463c 100%),
-    linear-gradient(145deg, transparent 43%, #374a49 43.2% 58%, transparent 58.2%),
-    linear-gradient(35deg, transparent 46%, #516359 46.2% 63%, transparent 63.2%),
-    radial-gradient(ellipse at 75% 20%, #e7d4a0 0 2%, transparent 2.3%);
-  background-blend-mode: screen, normal, normal, normal;
+.cover.journey-mountains {
+  background-image: url("assets/plateau.jpg");
+  background-position: center 55%;
 }
 
 .journey-complete::before {
   background:
     linear-gradient(180deg, #15251b 0%, #415347 48%, #a79262 100%),
     radial-gradient(ellipse at 75% 25%, #e5d396 0 3%, transparent 3.3%);
+}
+
+.cover-credit {
+  position: absolute;
+  z-index: 2;
+  left: 5vw;
+  bottom: 49px;
+  max-width: 75vw;
+  color: #f1eee0cc;
+  font-size: 9px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cover-credit[hidden] {
+  display: none;
+}
+
+.cover-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cover-credit a + a::before {
+  content: " · ";
+  text-decoration: none;
 }
 
 .journey-complete::after {
@@ -94,5 +104,11 @@
   .cover-edge {
     align-items: end;
     gap: 12px;
+  }
+
+  .cover-credit {
+    bottom: 45px;
+    max-width: 90vw;
+    font-size: 8px;
   }
 }

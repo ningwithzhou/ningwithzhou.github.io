@@ -6,9 +6,9 @@ const loadedPhotos = new Set();
 const photoUrls = new Map();
 const habitats = [
   { name: "林间", birds: [7, 8, 9, 10, 12, 13, 21, 28, 35, 37], className: "forest", subtitle: "循着林间微光，寻找藏在树丛里的小鸟。" },
-  { name: "水边", birds: [4, 6, 11, 14, 15, 17, 20, 24, 30, 31], className: "water", subtitle: "沿着水岸寻找，在芦苇与浅滩间遇见鸟。" },
-  { name: "田野村落", birds: [1, 2, 3, 5, 16, 18, 19, 25, 27, 32], className: "fields", subtitle: "走近田埂与村庄，看看熟悉的邻居鸟。" },
-  { name: "山地高原", birds: [22, 23, 26, 29, 33, 34, 36, 38, 39, 40], className: "mountains", subtitle: "沿山脊向上，在林缘与高原间继续寻鸟。" }
+  { name: "水边", birds: [4, 6, 11, 14, 15, 17, 20, 24, 30, 31], className: "water", subtitle: "沿着水岸寻找，在芦苇与浅滩间遇见鸟。", credit: "Fanghong · Baiyangdian Lake · 封面裁切", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Baiyangdian_Lake.JPG" },
+  { name: "田野村落", birds: [1, 2, 3, 5, 16, 18, 19, 25, 27, 32], className: "fields", subtitle: "走近田埂与村庄，看看熟悉的邻居鸟。", credit: "Zicheng zic · 龙现村稻田 · 封面裁切", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "https://commons.wikimedia.org/wiki/File:Rice_fields_of_Longxian_Village,_Fangshan,_Qingtian.jpg" },
+  { name: "山地高原", birds: [22, 23, 26, 29, 33, 34, 36, 38, 39, 40], className: "mountains", subtitle: "沿山脊向上，在林缘与高原间继续寻鸟。", credit: "Jan Kranendonk · Tibetan Plateau landscape · 封面裁切", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:Tibetan_Plateau_landscape.jpg" }
 ];
 const journeyKey = "forest-journey-v1";
 const journeyState = readJourneyState();
@@ -69,6 +69,7 @@ function renderAdventure() {
   if (!stage) {
     cover.className = "cover forest journey-complete";
     cover.dataset.habitat = "complete";
+    $("#coverCredit").hidden = true;
     $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 中国常见鸟类&nbsp;&nbsp; / &nbsp;&nbsp;寻鸟完成';
     $("#journeySubtitle").textContent = "四段旅程，四十次相遇。你已走过林间、水岸、田野与山地。";
     $("#journeyInstruction").textContent = "所有寻鸟地点都已点亮";
@@ -84,6 +85,16 @@ function renderAdventure() {
   }
   cover.className = "cover " + (stage.className === "forest" ? "forest" : "journey-landscape journey-" + stage.className);
   cover.dataset.habitat = stage.className;
+  const coverCredit = $("#coverCredit");
+  if (stage.credit) {
+    $("#coverCreditSource").href = stage.source;
+    $("#coverCreditSource").textContent = stage.credit;
+    $("#coverCreditLicense").href = stage.licenseUrl;
+    $("#coverCreditLicense").textContent = stage.license;
+    coverCredit.hidden = false;
+  } else {
+    coverCredit.hidden = true;
+  }
   $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 林间寻鸟&nbsp;&nbsp; / &nbsp;&nbsp;' + (journeyState.stage + 1) + ' · ' + stage.name;
   $("#journeySubtitle").textContent = stage.subtitle;
   $("#journeyInstruction").innerHTML = '<span class="pulse"></span> 点亮一处微光，发现第 ' + (journeyState.step + 1) + ' / 10 只鸟';
