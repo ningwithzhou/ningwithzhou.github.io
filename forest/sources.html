@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="林间寻鸟项目的数据来源、下载与处理流程、代码和数据覆盖说明。">
+  <title>数据来源与处理方法｜林间寻鸟</title>
+  <style>
+    :root { color-scheme: light; --ink: #23352b; --muted: #65736a; --paper: #f5f3ec; --card: #fffefa; --line: #dce1d8; --green: #315e46; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    header { padding: 26px max(22px, calc((100vw - 920px) / 2)); background: #21372b; color: #fff; }
+    header a { color: #dce8d9; }
+    main { width: min(920px, calc(100% - 36px)); margin: 38px auto 72px; }
+    h1 { margin: 22px 0 8px; font-size: clamp(30px, 6vw, 48px); line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 23px; }
+    p { margin: 8px 0 14px; }
+    .lead { color: var(--muted); font-size: 18px; }
+    .card { margin: 18px 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+    .notice { border-left: 4px solid #bd8a43; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+    .stat { padding: 14px; border-radius: 12px; background: #f0f3ec; }
+    .stat b { display: block; font-size: 23px; color: var(--green); }
+    ul { padding-left: 22px; }
+    li { padding: 3px 0; }
+    a { color: #285b43; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .links { display: grid; gap: 8px; }
+    .links a { display: block; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-decoration: none; }
+    .links a:hover { border-color: var(--green); }
+    small, .muted { color: var(--muted); }
+    footer { margin-top: 26px; padding: 20px 0; color: var(--muted); border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header><a href="./">← 返回林间寻鸟网站</a></header>
+  <main>
+    <p class="muted">项目资料 · 更新于 2026 年 12 月 15 日</p>
+    <h1>数据来源与处理方法</h1>
+    <p class="lead">本页说明网站中的鸟类观测数据从哪里来、如何下载和整理，并提供可查看的代码与数据集清单。</p>
+
+    <section class="card">
+      <h2>处理流程</h2>
+      <p>GBIF 观测记录先通过 Python 下载脚本调用 GBIF API，并把接口返回的原始 JSON 保存到本地。随后，离线处理脚本读取本地文件，按物种、日期、坐标和观察类型筛选、去重，再生成网站读取的静态数据文件。网站运行时不会实时向 GBIF 查询。</p>
+      <ol>
+        <li>从原始鸟种及地区表整理出 40 种鸟和相应地区。</li>
+        <li>通过 GBIF Species Match 获取学名对应的分类编号。</li>
+        <li>按鸟种、地区和年份查询 GBIF Occurrence API，下载带日期和坐标的记录。</li>
+        <li>离线读取本地下载文件，筛选人工观察、有效日期及坐标，并去重。</li>
+        <li>生成网页使用的观测记录、鸟类目录和图鉴资料。</li>
+      </ol>
+      <p>每条记录保留 GBIF 编号、记录来源、观测日期、地点文字、经纬度、坐标误差、数据集及许可等字段。地点文字取自 GBIF 的 <code>locality</code> 字段，原记录没有填写时页面也不会推测补写。</p>
+    </section>
+
+    <section class="card notice">
+      <h2>数据覆盖情况</h2>
+      <p>当前网站数据仍未覆盖所有计划中的查询。图表显示的是已保存记录样本，不能解释为完整的年度观测总数；某年没有显示记录也不能说明当地没有这种鸟。</p>
+      <div class="stats">
+        <div class="stat"><b>40 种</b><span>原表中的鸟种</span></div>
+        <div class="stat"><b>2015—2025</b><span>计划观测年份</span></div>
+        <div class="stat"><b>256 / 3,311</b><span>已完成的完整下载任务</span></div>
+        <div class="stat"><b>144,364 条</b><span>网站当前筛选后记录</span></div>
+      </div>
+      <p>其中 124,975 条来自已完成分页下载的原始文件。其余来自较早的有限样本查询，每个未完成查询最多保留 12 条。另有“苏鲁交界”地区组合因没有统一的 GBIF 行政边界而跳过。</p>
+    </section>
+
+    <section class="card">
+      <h2>数据来源</h2>
+      <ul>
+        <li><b>用户提供的鸟种与地区：</b>原始《小鸟.xlsx》中的 40 种鸟及地区组合。</li>
+        <li><b>物种学名和分类编号：</b><a href="https://api.gbif.org/v1/species/match" target="_blank" rel="noopener">GBIF Species Match API</a>。</li>
+        <li><b>观测记录：</b><a href="https://www.gbif.org/occurrence/search" target="_blank" rel="noopener">GBIF Occurrence Search</a>。网站涉及的具体数据集及记录许可见数据集清单。</li>
+        <li><b>鸟类照片：</b>iNaturalist。单鸟照片的原始页面、观察编号、署名和许可信息记录在网站的 <code>catalog.js</code> 中。</li>
+        <li><b>水边、田野和山地背景：</b>Wikimedia Commons。逐张作品、作者与许可见图片来源说明。</li>
+        <li><b>省界示意：</b>GADM 4.1，转换后用于网页地图。公开再分发许可仍需进一步核实。</li>
+        <li><b>鸟类文字介绍：</b>项目资料整理而成，当前仓库没有为每句话绑定外部参考文献。</li>
+      </ul>
+      <p class="muted">林间主封面图片在现存项目文件中没有可核验的原作者、原始页面或许可记录。项目说明已明确标出这一出处缺项。</p>
+    </section>
+
+    <section class="card">
+      <h2>说明文件与清单</h2>
+      <div class="links">
+        <a href="数据来源与处理说明.md">完整数据来源、筛选规则和覆盖说明（Markdown）</a>
+        <a href="GBIF数据集来源清单.csv">网站所用 GBIF 数据集键和记录许可清单（CSV）</a>
+        <a href="图片来源与许可.md">背景图片作者与许可说明</a>
+        <a href="catalog.js">网站鸟种目录、照片署名与许可元数据</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>处理代码</h2>
+      <p>下载代码会联网请求 GBIF API。处理代码读取本地数据文件后运行。复现完整结果还需要原始工作簿、查询配置文件、已下载原始 JSON 文件及相应 Python 依赖。</p>
+      <div class="links">
+        <a href="source-code/gbif_download.py">gbif_download.py · GBIF 分页下载原始数据</a>
+        <a href="source-code/gbif_process.py">gbif_process.py · 读取本地文件并汇总 Excel / CSV</a>
+        <a href="source-code/forest_download.py">forest_download.py · 网站旧版观测样本下载</a>
+        <a href="source-code/forest_process.py">forest_process.py · 网站观测记录离线处理</a>
+        <a href="source-code/assemble_data.py">assemble_data.py · 汇总物种、照片及分类资料</a>
+        <a href="source-code/forest_media.py">forest_media.py · 处理本地鸟类照片</a>
+        <a href="source-code/forest_map.py">forest_map.py · 将本地行政区边界转换为网页数据</a>
+      </div>
+    </section>
+
+    <footer>记录来源、数据覆盖和许可信息根据项目当前保存的文件整理。GBIF 观测数据的具体来源与许可以各条原始记录及其所属数据集页面为准。</footer>
+  </main>
+</body>
+</html>
