@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#111c16"><meta name="description" content="交互发现中国常见小鸟，并查看 GBIF 的逐条观测时间与坐标。">
 <title>林间寻鸟 | 中国常见鸟类观测手记</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ctext y='.9em' font-size='64'%3E%E9%B8%9F%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="icons.css"><link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="details.css">
+<link rel="stylesheet" href="icons.css"><link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="details.css"><link rel="stylesheet" href="journey.css">
 </head>
 <body>
 <main>
@@ -12,18 +12,17 @@
   <div class="cover-grain"></div><div class="cover-header">
     <a class="brand" href="#" aria-label="回到首页"><span class="brand-mark"><i class="ph ph-bird"></i></span>FIELD NOTES&nbsp; / &nbsp;CHINA</a>
   </div>
-  <div class="cover-copy"><p class="eyebrow"><i class="ph ph-compass"></i> 自然观察图鉴&nbsp;&nbsp; / &nbsp;&nbsp;2015—2025</p>
+  <div class="cover-copy"><p class="eyebrow" id="journeyEyebrow"><i class="ph ph-compass"></i> 林间寻鸟&nbsp;&nbsp; / &nbsp;&nbsp;第一境</p>
     <div class="lettering" aria-label="林间寻鸟" role="img"></div>
-    <p class="cover-subtitle">从一处光影开始，遇见中国的常见小鸟。</p>
-    <button class="discover" id="discover"><span class="discover-icon"><i class="ph ph-binoculars"></i></span><span>走进树林</span><i class="ph ph-arrow-right"></i></button>
+    <p class="cover-subtitle" id="journeySubtitle">循着林间微光，寻找藏在树丛里的小鸟。</p>
   </div>
-  <div class="forest-instruction"><span class="pulse"></span> 点一点林中的微光，寻找藏起来的鸟</div>
+  <div class="forest-instruction" id="journeyInstruction"><span class="pulse"></span> 点亮一处微光，发现第 1 / 10 只鸟</div>
   <div class="forest-art" id="forestArt" aria-label="寻找林间小鸟"></div>
-  <div class="cover-edge"><span>自然观察 · 一次相遇一则记录</span><span>向下探索 <i class="ph ph-arrow-down"></i></span></div>
+  <div class="cover-edge"><span>自然观察 · 一次相遇一则记录</span><span id="journeyProgress">林间寻鸟 · 0 / 10</span></div>
   <div class="bird-pop" id="birdPop" aria-live="polite"></div>
   <div class="cover-intro" id="coverIntro" hidden><div class="intro-inner"><span class="kicker">FIELD GUIDE · 2015—2025</span><p>林中已发现</p><div class="intro-count"><b id="foundNumber">00</b><small>/ 40</small></div><div id="foundChips"></div><button id="enterGuide" class="intro-button">打开观测图鉴 <i class="ph ph-arrow-right"></i></button></div></div>
 </section>
-<section class="guide" id="guide">
+<section class="guide" id="guide" hidden>
   <header class="site-nav"><a class="nav-brand" href="#cover"><i class="ph ph-bird"></i><span>林间寻鸟</span></a><div class="nav-label">FIELD NOTES &nbsp; / &nbsp; 中国常见鸟类</div><button id="backCover"><i class="ph ph-tree"></i> 回到林间</button></header>
   <div class="page-wrap">
     <div class="guide-title"><div><div class="kicker"><i class="ph ph-leaf"></i> FIELD GUIDE &nbsp; / &nbsp; 01—40</div><h1>一只鸟，一次相遇。</h1><p>在图鉴里选一只鸟，再循着地点与日期，找回它出现的片刻。</p></div><div class="year-note">观测窗口<b>2015 — 2025</b></div></div>

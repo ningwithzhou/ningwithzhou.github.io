@@ -4,6 +4,14 @@ const memory = { species: 1, region: "", year: "all", month: "all", query: "", f
 const cache = new Map();
 const loadedPhotos = new Set();
 const photoUrls = new Map();
+const habitats = [
+  { name: "林间", birds: [7, 8, 9, 10, 12, 13, 21, 28, 35, 37], className: "forest", subtitle: "循着林间微光，寻找藏在树丛里的小鸟。" },
+  { name: "水边", birds: [4, 6, 11, 14, 15, 17, 20, 24, 30, 31], className: "water", subtitle: "沿着水岸寻找，在芦苇与浅滩间遇见鸟。" },
+  { name: "田野村落", birds: [1, 2, 3, 5, 16, 18, 19, 25, 27, 32], className: "fields", subtitle: "走近田埂与村庄，看看熟悉的邻居鸟。" },
+  { name: "山地高原", birds: [22, 23, 26, 29, 33, 34, 36, 38, 39, 40], className: "mountains", subtitle: "沿山脊向上，在林缘与高原间继续寻鸟。" }
+];
+const journeyKey = "forest-journey-v1";
+const journeyState = readJourneyState();
 const photoObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { photo(Number(entry.target.dataset.photo)); photoObserver.unobserve(entry.target); } }), {root:document.getElementById("birdList"),rootMargin:"140px"});
 
 const format = n => new Intl.NumberFormat("zh-CN").format(n || 0);
@@ -36,6 +44,99 @@ window.portrait = showPortrait;
 window.observations = (key, payload) => { try { const bytes = Uint8Array.from(atob(payload), c => c.charCodeAt(0)); const rows = JSON.parse(new TextDecoder().decode(window.fflate.gunzipSync(bytes))); cache.set(key, rows); renderRecords(); } catch (error) { showToast("记录文件读取失败"); } };
 function showToast(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); }
 function availableAreas(item) { return item.regions.filter(area => obsIndex[item.id + "-" + item.regions.indexOf(area)]); }
+function readJourneyState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("forest-journey-v1") || "{}");
+    const stage = Math.max(0, Math.min(4, Number(saved.stage) || 0));
+    const step = Math.max(0, Math.min(9, Number(saved.step) || 0));
+    const progress = stage === 4 ? 40 : stage * 10 + step;
+    memory.found = new Set(habitats.flatMap(habitat => habitat.birds).slice(0, progress));
+    const pendingBird = birds.some(item => item.id === Number(saved.pendingBird)) ? Number(saved.pendingBird) : null;
+    return { stage, step, pendingBird };
+  } catch {
+    memory.found = new Set();
+    return { stage: 0, step: 0, pendingBird: null };
+  }
+}
+function saveJourneyState() {
+  localStorage.setItem(journeyKey, JSON.stringify({ stage: journeyState.stage, step: journeyState.step, pendingBird: journeyState.pendingBird }));
+}
+function renderAdventure() {
+  const stage = habitats[journeyState.stage];
+  const cover = $("#cover");
+  const points = $("#forestArt");
+  points.innerHTML = "";
+  if (!stage) {
+    cover.className = "cover forest journey-complete";
+    cover.dataset.habitat = "complete";
+    $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 中国常见鸟类&nbsp;&nbsp; / &nbsp;&nbsp;寻鸟完成';
+    $("#journeySubtitle").textContent = "四段旅程，四十次相遇。你已走过林间、水岸、田野与山地。";
+    $("#journeyInstruction").textContent = "所有寻鸟地点都已点亮";
+    $("#journeyProgress").textContent = "40 / 40 · 寻鸟完成";
+    if (journeyState.pendingBird !== null) {
+      const item = birds.find(candidate => candidate.id === journeyState.pendingBird);
+      $("#birdPop").className = "bird-pop reveal";
+      $("#birdPop").innerHTML = '<span>NEW SIGHTING / 40 / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
+      return;
+    }
+    $("#birdPop").classList.remove("reveal");
+    return;
+  }
+  cover.className = "cover " + (stage.className === "forest" ? "forest" : "journey-landscape journey-" + stage.className);
+  cover.dataset.habitat = stage.className;
+  $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 林间寻鸟&nbsp;&nbsp; / &nbsp;&nbsp;' + (journeyState.stage + 1) + ' · ' + stage.name;
+  $("#journeySubtitle").textContent = stage.subtitle;
+  $("#journeyInstruction").innerHTML = '<span class="pulse"></span> 点亮一处微光，发现第 ' + (journeyState.step + 1) + ' / 10 只鸟';
+  $("#journeyProgress").textContent = stage.name + " · " + journeyState.step + " / 10";
+  if (journeyState.pendingBird !== null) {
+    const item = birds.find(candidate => candidate.id === journeyState.pendingBird);
+    $("#birdPop").className = "bird-pop reveal";
+    $("#birdPop").innerHTML = '<span>NEW SIGHTING / ' + (journeyState.stage * 10 + journeyState.step) + ' / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
+    return;
+  }
+  $("#birdPop").classList.remove("reveal");
+  if (journeyState.step < 10) {
+    const positions = [[18,28],[32,58],[45,25],[59,67],[72,38],[83,58],[26,78],[51,45],[68,79],[89,25]];
+    positions.forEach((position, index) => {
+      const point = document.createElement("button");
+      point.className = "light-dot" + (index < journeyState.step ? " used" : index > journeyState.step ? " waiting" : "");
+      point.style.left = position[0] + "%";
+      point.style.top = position[1] + "%";
+      point.disabled = index !== journeyState.step;
+      point.setAttribute("aria-label", index === journeyState.step ? "寻找第 " + (index + 1) + " 只鸟" : index < journeyState.step ? "已经找到的鸟" : "等待点亮的寻鸟位置");
+      point.innerHTML = "<span></span>";
+      if (index === journeyState.step) point.onclick = revealNextBird;
+      points.append(point);
+    });
+  }
+}
+function revealNextBird() {
+  const stage = habitats[journeyState.stage];
+  if (!stage || journeyState.pendingBird !== null) return;
+  document.querySelectorAll("#forestArt .light-dot").forEach(point => { point.disabled = true; });
+  const item = birds.find(candidate => candidate.id === stage.birds[journeyState.step]);
+  journeyState.pendingBird = item.id;
+  memory.found.add(item.id);
+  if (journeyState.step === 9) {
+    journeyState.stage += 1;
+    journeyState.step = 0;
+  } else {
+    journeyState.step += 1;
+  }
+  localStorage.setItem("forest-found", JSON.stringify([...memory.found]));
+  saveJourneyState();
+  $("#birdPop").className = "bird-pop reveal";
+  $("#birdPop").innerHTML = '<span>NEW SIGHTING / ' + memory.found.size + ' / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
+}
+function openEncounter() {
+  if (journeyState.pendingBird === null) return;
+  const item = birds.find(candidate => candidate.id === journeyState.pendingBird);
+  journeyState.pendingBird = null;
+  saveJourneyState();
+  selectBird(item.id);
+  $("#guide").hidden = false;
+  $("#guide").scrollIntoView({ behavior: "smooth" });
+}
 function selectBird(id) { memory.species = id; const item = bird(); const available = availableAreas(item); if (!available.includes(memory.region)) memory.region = available[0] || item.regions[0] || ""; memory.year = "all"; memory.month = "all"; memory.visible = 16; renderAll(); }
 function renderProvince() { const areas = [...new Set(birds.flatMap(item => item.regions))].filter(area => area !== "苏鲁交界").sort((a,b) => a.localeCompare(b, "zh-CN")); $("#province").innerHTML = '<option value="">全部地区</option>' + areas.map(area => '<option value="' + escapeHtml(area) + '">' + escapeHtml(area) + "</option>").join(""); $("#province").value = memory.region; }
 function renderList() { const query = memory.query.toLocaleLowerCase(); const rows = birds.filter(item => (!query || (item.name + item.latin).toLocaleLowerCase().includes(query)) && (!memory.region || item.regions.includes(memory.region))); $("#visibleCount").textContent = rows.length; $("#birdList").innerHTML = rows.map(item => '<button class="bird-row ' + (item.id === memory.species ? "selected" : "") + '" data-bird="' + item.id + '"><span class="thumb"><img data-photo="' + item.id + '" alt="" loading="lazy"><b>' + String(item.id).padStart(2,"0") + '</b></span><span><strong>' + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + "</i></span><em>" + (memory.found.has(item.id) ? "已发现" : "") + "</em></button>").join("") || '<div class="empty-filter">没有匹配的鸟</div>'; document.querySelectorAll("#birdList img[data-photo]").forEach(image => photoObserver.observe(image)); }
@@ -94,9 +195,6 @@ function renderRecords() {
   renderMap(visibleRows);
 }
 function renderAll() { renderProvince(); renderList(); renderCard(); renderRecords(); }
-function reveal() { const remaining = birds.filter(item => !memory.found.has(item.id)); if (!remaining.length) { $("#coverIntro").hidden = false; return; } const item = remaining[Math.floor(Math.random() * remaining.length)]; memory.found.add(item.id); localStorage.setItem("forest-found", JSON.stringify([...memory.found])); $("#birdPop").className = "bird-pop reveal"; $("#birdPop").innerHTML = "<span>NEW SIGHTING / " + String(memory.found.size).padStart(2,"0") + "</span><strong>" + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + '</i><button data-peek="' + item.id + '">查看这一只 →</button>'; $("#foundNumber").textContent = String(memory.found.size).padStart(2,"0"); $("#foundChips").textContent = [...memory.found].slice(-5).map(id => birds.find(item => item.id === id).name).join(" · "); if (memory.found.size % 5 === 0 || memory.found.size === birds.length) { $("#coverIntro").hidden = false; plantLights(); } renderAll(); setTimeout(() => $("#birdPop").classList.remove("reveal"), 4200); }
-function plantLights() { const positions = [[14,24],[28,46],[39,19],[48,62],[73,52],[85,22],[91,67],[20,78],[56,42],[34,69],[77,82],[9,53],[68,74],[44,35]]; positions.forEach((position,index) => { const button = document.createElement("button"); button.className = "light-dot"; button.style.left = position[0] + "%"; button.style.top = position[1] + "%"; button.style.animationDelay = index * .18 + "s"; button.setAttribute("aria-label","点击寻找林间小鸟"); button.innerHTML = "<span></span>"; button.onclick = () => { button.classList.add("used"); reveal(); }; $("#forestArt").append(button); }); }
-
 $("#birdList").addEventListener("click", event => { const row = event.target.closest("[data-bird]"); if (row) selectBird(Number(row.dataset.bird)); });
 $("#birdSearch").addEventListener("input", event => { memory.query = event.target.value; renderList(); });
 $("#province").addEventListener("change", event => { memory.region = event.target.value; const rows = birds.filter(item => !memory.region || item.regions.includes(memory.region)); if (rows.length && !rows.some(item => item.id === memory.species)) selectBird(rows[0].id); else renderAll(); });
@@ -107,11 +205,18 @@ $("#monthChart").addEventListener("click", event => { const button=event.target.
 $("#speciesCard").addEventListener("click", event => { const button = event.target.closest("[data-area]"); if (button) { memory.region = button.dataset.area; renderAll(); } });
 $("#resetFilters").onclick = () => { memory.query = ""; memory.region = ""; $("#birdSearch").value = ""; renderAll(); };
 $("#loadMore").onclick = () => { memory.visible += 16; renderRecords(); };
-$("#discover").onclick = () => document.querySelector("#forestArt .light-dot:not(.used)")?.click();
-
-$("#enterGuide").onclick = () => $("#guide").scrollIntoView({behavior:"smooth"});
-$("#backCover").onclick = () => $("#cover").scrollIntoView({behavior:"smooth"});
-$("#birdPop").addEventListener("click", event => { const button = event.target.closest("[data-peek]"); if (button) { $("#guide").scrollIntoView({behavior:"smooth"}); selectBird(Number(button.dataset.peek)); } });
+$("#birdPop").addEventListener("click", event => { if (event.target.closest("#openEncounter")) openEncounter(); });
+$("#backCover").onclick = () => {
+  $("#guide").hidden = true;
+  renderAdventure();
+  $("#cover").scrollIntoView({ behavior: "smooth" });
+};
+$("#guide .nav-brand").addEventListener("click", event => {
+  event.preventDefault();
+  $("#guide").hidden = true;
+  renderAdventure();
+  $("#cover").scrollIntoView({ behavior: "smooth" });
+});
 if (!memory.region) memory.region = availableAreas(bird())[0] || bird().regions[0] || "";
 renderAll();
-plantLights();
+renderAdventure();
