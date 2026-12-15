@@ -61,33 +61,36 @@ function validOrder(order, expected) {
 function readJourneyState() {
   try {
     const saved = JSON.parse(localStorage.getItem("forest-journey-v1") || "{}");
-    const stage = Math.max(0, Math.min(4, Number(saved.stage) || 0));
-    const step = Math.max(0, Math.min(9, Number(saved.step) || 0));
-    const progress = stage === 4 ? 40 : stage * 10 + step;
+    const legacyStage = Math.max(0, Math.min(4, Number(saved.stage) || 0));
+    const legacyStep = Math.max(0, Math.min(9, Number(saved.step) || 0));
     const storedFound = JSON.parse(localStorage.getItem("forest-found") || "[]").map(Number).filter(id => birds.some(item => item.id === id));
-    memory.found = new Set(storedFound.length ? storedFound : habitats.flatMap(habitat => habitat.birds).slice(0, progress));
-    const orders = habitats.map((habitat, index) => {
-      if (validOrder(saved.orders?.[index], habitat.birds)) return [...saved.orders[index]];
-      if (index < stage || (stage === 4 && index < 4)) return [...habitat.birds];
-      if (index === stage) return [...habitat.birds.slice(0, step), ...shuffled(habitat.birds.slice(step))];
-      return shuffled(habitat.birds);
-    });
+    const orders = habitats.map((habitat, index) => validOrder(saved.orders?.[index], habitat.birds) ? [...saved.orders[index]] : shuffled(habitat.birds));
+    const progress = Array.isArray(saved.progress) && saved.progress.length === habitats.length
+      ? saved.progress.map(value => Math.max(0, Math.min(10, Number(value) || 0)))
+      : habitats.map((_, index) => index < legacyStage ? 10 : index === legacyStage ? legacyStep : 0);
+    if (!Array.isArray(saved.progress) && storedFound.length) {
+      habitats.forEach((habitat, index) => { progress[index] = habitat.birds.filter(id => storedFound.includes(id)).length; });
+    }
+    memory.found = new Set(storedFound.length ? storedFound : habitats.flatMap((habitat, index) => orders[index].slice(0, progress[index])));
+    const active = Math.max(0, Math.min(habitats.length - 1, Number(saved.active) || 0));
     const pendingBird = birds.some(item => item.id === Number(saved.pendingBird)) ? Number(saved.pendingBird) : null;
-    return { stage, step, pendingBird, orders };
+    return { active, progress, pendingBird, orders };
   } catch {
     memory.found = new Set();
-    return { stage: 0, step: 0, pendingBird: null, orders: habitats.map(habitat => shuffled(habitat.birds)) };
+    return { active: 0, progress: habitats.map(() => 0), pendingBird: null, orders: habitats.map(habitat => shuffled(habitat.birds)) };
   }
 }
 function saveJourneyState() {
-  localStorage.setItem(journeyKey, JSON.stringify({ stage: journeyState.stage, step: journeyState.step, pendingBird: journeyState.pendingBird, orders: journeyState.orders }));
+  localStorage.setItem(journeyKey, JSON.stringify({ active: journeyState.active, progress: journeyState.progress, pendingBird: journeyState.pendingBird, orders: journeyState.orders }));
 }
 function renderAdventure() {
-  const stage = habitats[journeyState.stage];
+  const stage = habitats[journeyState.active];
   const cover = $("#cover");
   const points = $("#forestArt");
   points.innerHTML = "";
-  if (!stage) {
+  const allComplete = journeyState.progress.every(value => value === 10);
+  $("#habitatNav").innerHTML = habitats.map((habitat, index) => '<button class="habitat-tab ' + (index === journeyState.active ? "active" : "") + '" data-habitat="' + index + '" aria-current="' + (index === journeyState.active ? "page" : "false") + '">' + escapeHtml(habitat.name) + '<small>' + journeyState.progress[index] + '/10</small></button>').join("");
+  if (allComplete) {
     cover.className = "cover forest journey-complete";
     cover.dataset.habitat = "complete";
     $("#coverCredit").hidden = true;
@@ -123,45 +126,46 @@ function renderAdventure() {
   } else {
     coverCredit.hidden = true;
   }
-  $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 林间寻鸟&nbsp;&nbsp; / &nbsp;&nbsp;' + (journeyState.stage + 1) + ' · ' + stage.name;
+  $("#journeyEyebrow").innerHTML = '<i class="ph ph-compass"></i> 寻鸟之旅&nbsp;&nbsp; / &nbsp;&nbsp;' + (journeyState.active + 1) + ' · ' + stage.name;
   $("#journeySubtitle").textContent = stage.subtitle;
-  $("#journeyInstruction").innerHTML = '<span class="pulse"></span> 点亮一处微光，发现第 ' + (journeyState.step + 1) + ' / 10 只鸟';
-  $("#journeyProgress").textContent = stage.name + " · " + journeyState.step + " / 10";
+  const step = journeyState.progress[journeyState.active];
+  $("#journeyInstruction").innerHTML = step < 10 ? '寻找第 ' + (step + 1) + ' / 10 只鸟' : '本场景已完成，可以切换到其他寻鸟地点';
+  $("#journeyProgress").textContent = stage.name + " · " + step + " / 10";
   if (journeyState.pendingBird !== null) {
     const item = birds.find(candidate => candidate.id === journeyState.pendingBird);
     $("#birdPop").className = "bird-pop reveal";
-    $("#birdPop").innerHTML = '<span>NEW SIGHTING / ' + (journeyState.stage * 10 + journeyState.step) + ' / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
+    $("#birdPop").innerHTML = '<span>NEW SIGHTING / ' + memory.found.size + ' / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
     return;
   }
   $("#birdPop").classList.remove("reveal");
-  if (journeyState.step < 10) {
+  if (step < 10) {
     const positions = [[12,24],[82,26],[88,42],[88,60],[78,75],[53,78],[16,68],[70,23],[36,82],[90,20]];
     positions.forEach((position, index) => {
       const point = document.createElement("button");
-      point.className = "light-dot" + (index < journeyState.step ? " used" : index > journeyState.step ? " waiting" : "");
+      const birdId = journeyState.orders[journeyState.active][index];
+      const targetBird = birds.find(candidate => candidate.id === birdId);
+      point.className = "light-dot" + (index < step ? " used" : index > step ? " waiting" : " current");
       point.style.left = position[0] + "%";
       point.style.top = position[1] + "%";
-      point.disabled = index !== journeyState.step;
-      point.setAttribute("aria-label", index === journeyState.step ? "寻找第 " + (index + 1) + " 只鸟" : index < journeyState.step ? "已经找到的鸟" : "等待点亮的寻鸟位置");
-      point.innerHTML = "<span></span>";
-      if (index === journeyState.step) point.onclick = revealNextBird;
+      point.disabled = index !== step;
+      point.setAttribute("aria-label", index === step ? "寻找" + targetBird.name : index < step ? "已发现" + targetBird.name : "待寻找的鸟");
+      point.innerHTML = '<img data-photo="' + birdId + '" alt="' + escapeHtml(targetBird.name) + '" loading="lazy">';
+      photo(birdId);
+      if (index === step) point.onclick = revealNextBird;
       points.append(point);
     });
   }
 }
 function revealNextBird() {
-  const stage = habitats[journeyState.stage];
+  const stage = habitats[journeyState.active];
   if (!stage || journeyState.pendingBird !== null) return;
   document.querySelectorAll("#forestArt .light-dot").forEach(point => { point.disabled = true; });
-  const item = birds.find(candidate => candidate.id === journeyState.orders[journeyState.stage][journeyState.step]);
+  const step = journeyState.progress[journeyState.active];
+  const item = birds.find(candidate => candidate.id === journeyState.orders[journeyState.active][step]);
+  if (!item) return;
   journeyState.pendingBird = item.id;
+  journeyState.progress[journeyState.active] += 1;
   memory.found.add(item.id);
-  if (journeyState.step === 9) {
-    journeyState.stage += 1;
-    journeyState.step = 0;
-  } else {
-    journeyState.step += 1;
-  }
   localStorage.setItem("forest-found", JSON.stringify([...memory.found]));
   saveJourneyState();
   $("#birdPop").className = "bird-pop reveal";
@@ -263,8 +267,8 @@ $("#enterGuide").onclick = () => {
 };
 $("#restartJourney").onclick = () => {
   if (!window.confirm("重新开始会清除本次已发现进度，并为每个场景重新随机排列鸟种。要继续吗？")) return;
-  journeyState.stage = 0;
-  journeyState.step = 0;
+  journeyState.active = 0;
+  journeyState.progress = habitats.map(() => 0);
   journeyState.pendingBird = null;
   journeyState.orders = habitats.map(habitat => shuffled(habitat.birds));
   memory.found.clear();
@@ -275,6 +279,14 @@ $("#restartJourney").onclick = () => {
   renderAdventure();
   $("#cover").scrollIntoView({ behavior: "smooth" });
 };
+$("#habitatNav").addEventListener("click", event => {
+  const tab = event.target.closest("[data-habitat]");
+  if (!tab) return;
+  journeyState.active = Number(tab.dataset.habitat);
+  journeyState.pendingBird = null;
+  saveJourneyState();
+  renderAdventure();
+});
 $("#backCover").onclick = () => {
   $("#guide").hidden = true;
   renderAdventure();

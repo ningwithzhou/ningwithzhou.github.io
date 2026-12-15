@@ -67,6 +67,78 @@
   background: #f8e2a0;
 }
 
+.habitat-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.habitat-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid #eee8da55;
+  background: #09160f70;
+  color: #f4efdf;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.habitat-tab small {
+  color: #e4c772;
+  font-size: 9px;
+}
+
+.habitat-tab.active,
+.habitat-tab:hover,
+.habitat-tab:focus-visible {
+  border-color: #e4c772;
+  background: #d8be7033;
+}
+
+.light-dot {
+  width: 62px;
+  height: 62px;
+  border: 2px solid #f3e2a6;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #17251acc;
+  box-shadow: 0 2px 16px #0008;
+  transition: opacity .25s, transform .25s, box-shadow .25s;
+}
+
+.light-dot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.light-dot.current {
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 0 0 0 5px #e4c77255, 0 4px 22px #000a;
+  animation: bird-target 1.8s ease-in-out infinite;
+}
+
+.light-dot.used {
+  opacity: .6;
+  border-color: #d3c99d99;
+}
+
+.light-dot.waiting {
+  opacity: .43;
+  border-color: #eee8da88;
+}
+
+.light-dot.waiting img {
+  filter: saturate(.55);
+}
+
+@keyframes bird-target {
+  50% { box-shadow: 0 0 0 9px #e4c77233, 0 4px 22px #000a; }
+}
+
 .light-dot.used span {
   opacity: 0.2;
   animation: none;
@@ -174,6 +246,28 @@
 }
 
 @media (max-width: 600px) {
+  .cover-header {
+    align-items: flex-start;
+  }
+
+  .habitat-nav {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    right: 0;
+    overflow-x: auto;
+    padding: 0 0 5px;
+  }
+
+  .habitat-tab {
+    padding: 7px 8px;
+  }
+
+  .light-dot {
+    width: 52px;
+    height: 52px;
+  }
+
   .cover-intro {
     overflow-y: auto;
     padding: 20px 0;
