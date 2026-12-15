@@ -150,9 +150,9 @@ function renderAdventure() {
       point.disabled = index !== step;
       point.setAttribute("aria-label", index === step ? "寻找" + targetBird.name : index < step ? "已发现" + targetBird.name : "待寻找的鸟");
       point.innerHTML = '<img data-photo="' + birdId + '" alt="' + escapeHtml(targetBird.name) + '" loading="lazy">';
+      points.append(point);
       photo(birdId);
       if (index === step) point.onclick = revealNextBird;
-      points.append(point);
     });
   }
 }
