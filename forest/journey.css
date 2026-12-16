@@ -59,6 +59,29 @@
   text-decoration: none;
 }
 
+.restart-local {
+  margin-left: 10px;
+  padding: 5px 8px;
+  border: 1px solid #e2d4ab88;
+  background: #09160f66;
+  color: #f4efdf;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.restart-local:hover,
+.restart-local:focus-visible {
+  border-color: #e4c772;
+  background: #d8be7033;
+}
+
+.local-progress-note {
+  margin-left: 8px;
+  color: #f1eee0b8;
+  font-size: 9px;
+}
+
 .journey-complete::after {
   background: linear-gradient(180deg, #05110dbb, #06140f33 48%, #06100ccc);
 }
@@ -290,6 +313,14 @@
   .cover-edge {
     align-items: end;
     gap: 12px;
+  }
+
+  .restart-local {
+    margin-left: 0;
+  }
+
+  .local-progress-note {
+    display: none;
   }
 
   .cover-credit {

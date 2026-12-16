@@ -1,6 +1,16 @@
 const $ = s => document.querySelector(s);
 const { birds, sources, stats } = atlas;
-const memory = { species: 1, region: "", year: "all", month: "all", query: "", onlyFound: false, found: new Set(JSON.parse(localStorage.getItem("forest-found") || "[]")), visible: 16 };
+const storage = (() => {
+  try {
+    const probe = "__forest_storage_probe__";
+    window.localStorage.setItem(probe, "1");
+    window.localStorage.removeItem(probe);
+    return window.localStorage;
+  } catch {
+    return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  }
+})();
+const memory = { species: 1, region: "", year: "all", month: "all", query: "", onlyFound: false, found: new Set(readStoredFound()), visible: 16 };
 const cache = new Map();
 const loadedPhotos = new Set();
 const photoUrls = new Map();
@@ -12,10 +22,16 @@ const habitats = [
 ];
 const journeyKey = "forest-journey-v1";
 const journeyState = readJourneyState();
-const photoObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { photo(Number(entry.target.dataset.photo)); photoObserver.unobserve(entry.target); } }), {root:document.getElementById("birdList"),rootMargin:"140px"});
+const photoObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { photo(Number(entry.target.dataset.photo)); photoObserver.unobserve(entry.target); } }), {root:document.getElementById("birdList"),rootMargin:"140px"})
+  : null;
 
 const format = n => new Intl.NumberFormat("zh-CN").format(n || 0);
 const escapeHtml = value => { const span = document.createElement("span"); span.textContent = value || ""; return span.innerHTML; };
+function readStoredFound() {
+  try { return JSON.parse(storage.getItem("forest-found") || "[]"); }
+  catch { return []; }
+}
 function bird() { return birds.find(item => item.id === memory.species); }
 function keyFor(area) { const item = bird(); return item.id + "-" + item.regions.indexOf(area); }
 function showPortrait(id, url) {
@@ -60,10 +76,10 @@ function validOrder(order, expected) {
 }
 function readJourneyState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("forest-journey-v1") || "{}");
+    const saved = JSON.parse(storage.getItem("forest-journey-v1") || "{}");
     const legacyStage = Math.max(0, Math.min(4, Number(saved.stage) || 0));
     const legacyStep = Math.max(0, Math.min(9, Number(saved.step) || 0));
-    const storedFound = JSON.parse(localStorage.getItem("forest-found") || "[]").map(Number).filter(id => birds.some(item => item.id === id));
+    const storedFound = JSON.parse(storage.getItem("forest-found") || "[]").map(Number).filter(id => birds.some(item => item.id === id));
     const orders = habitats.map((habitat, index) => validOrder(saved.orders?.[index], habitat.birds) ? [...saved.orders[index]] : shuffled(habitat.birds));
     const progress = Array.isArray(saved.progress) && saved.progress.length === habitats.length
       ? saved.progress.map(value => Math.max(0, Math.min(10, Number(value) || 0)))
@@ -81,7 +97,7 @@ function readJourneyState() {
   }
 }
 function saveJourneyState() {
-  localStorage.setItem(journeyKey, JSON.stringify({ active: journeyState.active, progress: journeyState.progress, pendingBird: journeyState.pendingBird, orders: journeyState.orders }));
+  storage.setItem(journeyKey, JSON.stringify({ active: journeyState.active, progress: journeyState.progress, pendingBird: journeyState.pendingBird, orders: journeyState.orders }));
 }
 function renderAdventure() {
   const stage = habitats[journeyState.active];
@@ -166,7 +182,7 @@ function revealNextBird() {
   journeyState.pendingBird = item.id;
   journeyState.progress[journeyState.active] += 1;
   memory.found.add(item.id);
-  localStorage.setItem("forest-found", JSON.stringify([...memory.found]));
+  storage.setItem("forest-found", JSON.stringify([...memory.found]));
   saveJourneyState();
   $("#birdPop").className = "bird-pop reveal";
   $("#birdPop").innerHTML = '<span>NEW SIGHTING / ' + memory.found.size + ' / 40</span><strong>' + escapeHtml(item.name) + '</strong><i>' + escapeHtml(item.latin) + '</i><button id="openEncounter">查看这只鸟的图鉴与观测记录 →</button>';
@@ -182,7 +198,7 @@ function openEncounter() {
 }
 function selectBird(id) { memory.species = id; const item = bird(); const available = availableAreas(item); if (!available.includes(memory.region)) memory.region = available[0] || item.regions[0] || ""; memory.year = "all"; memory.month = "all"; memory.visible = 16; renderAll(); }
 function renderProvince() { const areas = [...new Set(birds.flatMap(item => item.regions))].filter(area => area !== "苏鲁交界").sort((a,b) => a.localeCompare(b, "zh-CN")); $("#province").innerHTML = '<option value="">全部地区</option>' + areas.map(area => '<option value="' + escapeHtml(area) + '">' + escapeHtml(area) + "</option>").join(""); $("#province").value = memory.region; }
-function renderList() { const query = memory.query.toLocaleLowerCase(); const rows = birds.filter(item => (!query || (item.name + item.latin).toLocaleLowerCase().includes(query)) && (!memory.region || item.regions.includes(memory.region)) && (!memory.onlyFound || memory.found.has(item.id))); $("#visibleCount").textContent = rows.length; $("#seenFilter").classList.toggle("active", memory.onlyFound); $("#seenFilter").setAttribute("aria-pressed", String(memory.onlyFound)); $("#birdList").innerHTML = rows.map(item => '<button class="bird-row ' + (item.id === memory.species ? "selected" : "") + '" data-bird="' + item.id + '"><span class="thumb"><img data-photo="' + item.id + '" alt="" loading="lazy"><b>' + String(item.id).padStart(2,"0") + '</b></span><span><strong>' + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + "</i></span><em>" + (memory.found.has(item.id) ? "已发现" : "") + "</em></button>").join("") || '<div class="empty-filter">没有匹配的鸟</div>'; document.querySelectorAll("#birdList img[data-photo]").forEach(image => photoObserver.observe(image)); }
+function renderList() { const query = memory.query.toLocaleLowerCase(); const rows = birds.filter(item => (!query || (item.name + item.latin).toLocaleLowerCase().includes(query)) && (!memory.region || item.regions.includes(memory.region)) && (!memory.onlyFound || memory.found.has(item.id))); $("#visibleCount").textContent = rows.length; $("#seenFilter").classList.toggle("active", memory.onlyFound); $("#seenFilter").setAttribute("aria-pressed", String(memory.onlyFound)); $("#birdList").innerHTML = rows.map(item => '<button class="bird-row ' + (item.id === memory.species ? "selected" : "") + '" data-bird="' + item.id + '"><span class="thumb"><img data-photo="' + item.id + '" alt="" loading="lazy"><b>' + String(item.id).padStart(2,"0") + '</b></span><span><strong>' + escapeHtml(item.name) + "</strong><i>" + escapeHtml(item.latin) + "</i></span><em>" + (memory.found.has(item.id) ? "已发现" : "") + "</em></button>").join("") || '<div class="empty-filter">没有匹配的鸟</div>'; document.querySelectorAll("#birdList img[data-photo]").forEach(image => photoObserver ? photoObserver.observe(image) : photo(Number(image.dataset.photo))); }
 function renderCard() {
   const item = bird();
   const seen = memory.found.has(item.id);
@@ -265,7 +281,7 @@ $("#enterGuide").onclick = () => {
   $("#guide").hidden = false;
   $("#guide").scrollIntoView({ behavior: "smooth" });
 };
-$("#restartJourney").onclick = () => {
+function restartJourney() {
   if (!window.confirm("重新开始会清除本次已发现进度，并为每个场景重新随机排列鸟种。要继续吗？")) return;
   journeyState.active = 0;
   journeyState.progress = habitats.map(() => 0);
@@ -273,12 +289,14 @@ $("#restartJourney").onclick = () => {
   journeyState.orders = habitats.map(habitat => shuffled(habitat.birds));
   memory.found.clear();
   memory.onlyFound = false;
-  localStorage.removeItem("forest-found");
+  storage.removeItem("forest-found");
   saveJourneyState();
   $("#guide").hidden = true;
   renderAdventure();
   $("#cover").scrollIntoView({ behavior: "smooth" });
-};
+}
+$("#restartJourney").onclick = restartJourney;
+$("#restartLocal").onclick = restartJourney;
 $("#habitatNav").addEventListener("click", event => {
   const tab = event.target.closest("[data-habitat]");
   if (!tab) return;
