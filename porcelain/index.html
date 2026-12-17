@@ -551,13 +551,10 @@
   .inspector-subhead .quiet-button { padding:4px 7px; font-size:10px; }
   .studio .motif-option { display:flex; flex-direction:column; align-items:stretch; gap:5px; }
   .motif-sample { position:relative; display:grid; place-items:center; height:48px; overflow:hidden; border-radius:5px; background:radial-gradient(circle at 50% 55%,#f8f4eb,#ece5d8); }
-  .motif-sample::after { color:#344d69; font:26px Georgia,serif; opacity:.78; }
-  .motif-option:nth-child(1) .motif-sample::after { content:"❀"; }
-  .motif-option:nth-child(2) .motif-sample::after { content:"牡"; font-size:21px; }
-  .motif-option:nth-child(3) .motif-sample::after { content:"山水"; font-size:14px; letter-spacing:3px; }
-  .motif-option:nth-child(4) .motif-sample::after { content:"梅"; }
-  .motif-option:nth-child(5) .motif-sample::after { content:"❋"; }
-  .motif-option:nth-child(6) .motif-sample::after { content:"〰"; }
+  .motif-sample img { display:block; width:100%; height:100%; object-fit:cover; }
+  .motif-sample[data-motif="petal"] img,
+  .motif-sample[data-motif="scroll"] img { object-position:center; }
+  .motif-sample[data-motif="none"]::after { content:""; width:16px; height:16px; border:1px solid #d9d0c2; border-radius:50%; background:linear-gradient(145deg,#fffdf8,#e7dfd1); box-shadow:inset 0 1px 3px #8c796333; }
 
 
   .design-comparison { margin-top:16px; padding:17px; color:#4c4032; background:#f4ecdc; border:1px solid #c9b48e; border-radius:10px; box-shadow:0 8px 24px #45341d12; }
@@ -2268,7 +2265,7 @@ const motifCategoryMap={recommended:motifs.map(x=>x[0]),plant:['lotus','peony','
 function renderMotifOptions(category='recommended'){
  const list=$('motif-options');if(!list)return;
  const allowed=motifCategoryMap[category]||motifCategoryMap.recommended;
- const choices=[['none','素面'],...motifs.filter(([id])=>allowed.includes(id))];list.replaceChildren(...choices.map(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='motif-option';b.dataset.motif=id;b.innerHTML=`<span class="motif-sample" aria-hidden="true"></span><span>${name}</span>`;b.setAttribute('aria-pressed',String(id===studioState.motif));b.addEventListener('click',()=>{studioState.motif=id;if(id!=='none')loadMotif(id);updateStudio('texture')});return b}));
+ const choices=[['none','素面'],...motifs.filter(([id])=>allowed.includes(id))];list.replaceChildren(...choices.map(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='motif-option';b.dataset.motif=id;const sample=document.createElement('span');sample.className='motif-sample';sample.dataset.motif=id;sample.setAttribute('aria-hidden','true');if(id!=='none'){const image=new Image();image.alt='';image.loading='lazy';image.src=motifSources[motifs.findIndex(([key])=>key===id)];sample.append(image)}const label=document.createElement('span');label.textContent=name;b.replaceChildren(sample,label);b.setAttribute('aria-pressed',String(id===studioState.motif));b.addEventListener('click',()=>{studioState.motif=id;if(id!=='none')loadMotif(id);updateStudio('texture')});return b}));
 }
 function buildWorkshopControls(){
  bindFinish();
