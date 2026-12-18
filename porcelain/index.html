@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f3ed" />
-  <link rel="icon" href="data:,"><title>中国瓷色 · 六种经典瓷器</title>
+  <link rel="icon" href="data:,"><title>中国瓷色 · 42 件瓷器图鉴</title>
   <style>
   #startup-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#171510;color:#f1e7d1;transition:opacity .35s ease,visibility .35s ease}
   #startup-loading[hidden]{display:none}
@@ -723,6 +723,8 @@
     .detail[data-drawer="true"] .vessel-stage { height:clamp(205px,29svh,300px); }
   }
   @media(prefers-reduced-motion:reduce) { .detail[data-drawer="true"] { animation:none; } }
+
+    .collection-filters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 auto 20px}.collection-filters button{border:1px solid #80633f;background:#241b14;color:#d6c49f;padding:8px 13px;cursor:pointer}.collection-filters button[aria-pressed="true"]{background:#d6c294;color:#272116;border-color:#d6c294}.collection-filters button:focus-visible{outline:2px solid #f0d49e;outline-offset:2px}.history-reference{margin:14px 0 2px;padding-top:12px;border-top:1px solid #9a774844}.history-reference img{display:block;width:min(100%,360px);max-height:280px;object-fit:contain;background:#251b13;margin:0 auto}.history-reference figcaption{font-size:12px;line-height:1.65;color:#c3ae84;margin-top:8px}
 </style>
 <script>
 (()=>{
@@ -744,10 +746,10 @@
   <main class="page">
     <header class="topbar"><span class="seal">瓷</span><span>中国瓷色 · 器物与窑火</span><button class="workshop-open shop-launch" id="market-open" type="button">文创馆　↗</button><button class="workshop-open" id="workshop-open" type="button">入器作 · 自制一器　↗</button></header>
     <section class="cover" id="cover" aria-label="瓷器封面展厅">
-      <div class="cover-heading"><h1>中国瓷色</h1><p>六种经典瓷器 · 六段窑火与风雅</p><div class="cover-rule">择一器，入其境</div><p class="cover-intro">亲手组合器形、釉色与纹样，在创作中认识瓷器。</p><button id="cover-workshop" type="button">开始设计瓷器 <span aria-hidden="true">↗</span></button></div>
-      <div class="collection-heading"><h2>器物图鉴</h2><p>从六件代表瓷器出发，观察器形、纹样与窑火。</p></div>
-      <div class="collection" id="collection"></div>
-      <div class="cover-enter">点击任一器物，打开它的互动知识介绍</div>
+      <div class="cover-heading"><h1>中国瓷色</h1><p>42 件器物 · 窑火、釉色与风雅</p><div class="cover-rule">择一器，入其境</div><p class="cover-intro">亲手组合器形、釉色与纹样，在创作中认识瓷器。</p><button id="cover-workshop" type="button">开始设计瓷器 <span aria-hidden="true">↗</span></button></div>
+      <div class="collection-heading"><h2>器物图鉴</h2><p>从六类经典瓷器继续探索窑口、釉色、工艺与代表器物。</p></div>
+      <nav class="collection-filters" aria-label="筛选器物"><button type="button" data-gallery-filter="all" aria-pressed="true">全部 42 件</button><button type="button" data-gallery-filter="classics" aria-pressed="false">现有六类</button><button type="button" data-gallery-filter="kiln" aria-pressed="false">窑口与代表器物</button><button type="button" data-gallery-filter="glaze" aria-pressed="false">特别釉色</button><button type="button" data-gallery-filter="craft" aria-pressed="false">工艺与造型</button></nav><div class="collection" id="collection"></div>
+      <div class="cover-enter">点击器物可打开侧边栏或底部的互动知识介绍</div>
     </section>
     <section class="detail" id="detail" aria-label="瓷器互动介绍">
     <header class="detail-header"><button type="button" class="back-button" id="back-button">× 关闭介绍</button></header>
@@ -801,7 +803,7 @@
         <p class="instruction" id="instruction"></p>
       </div>
     </section>
-    <p class="footer-note"><a href="./sources.html">资料来源与代码 ↗</a>　模型依照单面照片与典型器形制作，背面纹饰按正面图案延展。各件按画面大小展示，比例与实物尺寸有别。</p>
+    <p class="footer-note"><a href="./sources.html">资料来源与代码 ↗</a>　新增器物的三维外形为类别示意，不能视作馆藏实物扫描。参考图与条目所述器物不一定为同一件。各件按画面大小展示，比例与实物尺寸有别。</p>
     </section>
     <section class="workshop" id="workshop" hidden aria-labelledby="workshop-title">
       <header class="studio-topbar">
@@ -885,7 +887,7 @@
       <article class="similar-knowledge" id="similar-knowledge" hidden aria-live="polite"></article>
     </dialog>
     <div class="recommendation-return" id="recommendation-return" hidden>
-      <p>器物细读已完成，去展厅继续浏览六种瓷器。</p>
+      <p>器物细读已完成，去展厅继续浏览 42 件器物。</p>
       <button type="button" id="recommendation-return-button">回到瓷器展厅</button>
     </div>
     <dialog class="poster-dialog" id="poster-dialog" aria-labelledby="poster-title">
@@ -909,6 +911,7 @@
 <div class="market-view" id="checkout-view" hidden><section class="market-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><button class="market-close" data-close="checkout-view" aria-label="关闭">×</button><div class="market-kicker">ORDER DETAILS</div><h2 id="checkout-title">确认订单</h2><div id="checkout-form"><div class="checkout-grid"><section class="checkout-card"><h3>收货信息</h3><p class="hint">仅供体验，请填写虚拟信息。不会扣款或发货，保存的截图会包含填写内容。</p><div class="checkout-fields"><div><label for="ship-name">收件人 *</label><input id="ship-name" autocomplete="name" required></div><div><label for="ship-phone">联系电话 *</label><input id="ship-phone" inputmode="tel" autocomplete="tel" maxlength="11" required></div><div class="wide"><label for="ship-region">省 / 市 / 区 *</label><input id="ship-region" autocomplete="address-level2" placeholder="例如：浙江省 杭州市 西湖区" required></div><div class="wide"><label for="ship-address">详细地址 *</label><textarea id="ship-address" autocomplete="street-address" placeholder="街道、门牌号、小区、楼栋" required></textarea></div><div class="wide"><label for="ship-note">订单备注</label><input id="ship-note" placeholder="选填"></div></div></section><section class="checkout-card"><h3>订单摘要</h3><div class="checkout-summary" id="checkout-summary"></div><div class="checkout-total"><span>商品合计（包邮）</span><b id="checkout-total">¥0</b></div><p class="hint">页面提供模拟付款步骤，不会扣款或连接支付平台。</p></section></div><p class="checkout-error" id="checkout-error" role="alert"></p><div class="checkout-actions"><button class="market-btn" id="checkout-back">返回购物袋</button><button class="market-btn gold" id="place-order">生成订单</button></div></div><div id="payment-step" class="order-ready" hidden><div class="seal-large">付</div><h2>模拟付款</h2><p>订单金额 <strong class="order-code" id="payment-total"></strong><br>演示流程不会扣款，也不会调用支付平台。</p><button class="market-btn gold" id="simulate-payment">确认模拟付款</button></div><div id="order-ready" class="order-ready" hidden><div class="seal-large">瓷</div><h2>订单已完成</h2><p>订单编号 <span class="order-code" id="order-code"></span><br><span id="order-paid-label">模拟付款完成，未发生真实扣款。</span></p><button class="market-btn gold" id="save-order">保存订单截图</button> <button class="market-btn" id="finish-order">返回文创馆</button></div></section></div>
 <div class="market-toast" id="market-toast" hidden role="status"></div>
 
+  <script src="extended-catalog.js"></script>
   <script>
     const sections = ["form", "pattern", "kiln"];
 
@@ -963,6 +966,16 @@
       }
     ];
 
+    const extraCategoryColor={"窑口":"jade","代表器物":"blue","外销瓷":"blue","塑像":"white","工艺":"white","釉色":"red","彩绘":"doucai","造型":"blue"};
+    const extraPorcelain=(window.EXTRA_PORCELAIN||[]).map(item=>({
+      id:item.id,name:item.name,color:extraCategoryColor[item.category]||"white",category:item.category,
+      tagline:item.tagline,intro:item.intro,
+      form:[item.intro,"观察口沿、器身与底足之间的比例变化。展厅模型为便于交互而制作的形态示意。",item.lesson],
+      pattern:[item.facts[0],item.facts[1],item.lesson],
+      kiln:[item.facts[2],"胎、釉、装饰与烧成方式共同决定器物效果，具体信息请对照馆藏来源阅读。",item.lesson],
+      image:item.image||null,modelBase:item.modelBase,referenceTitle:item.refTitle||null,referenceUrl:item.metUrl||('https://www.metmuseum.org/art/collection/search?q='+encodeURIComponent(item.searchTerm||item.name))
+    }));
+    porcelain.push(...extraPorcelain);
     let selected = porcelain[0];
     const collection = document.getElementById("collection");
     const cover = document.getElementById("cover");
@@ -1408,6 +1421,11 @@ const readings = {
     ], source:'沈德符《万历野获编》；故宫《斗彩与青花五彩的区别》', links:['https://www.shidianguji.com/book/NA09843/chapter/1l7qmqvh6dwkr','https://www.dpm.org.cn/ceramics/talk/205715.html']
   }
 };
+Object.assign(readings,Object.fromEntries(extraPorcelain.map(item=>[item.id,{
+ limits:[.28,.88],parts:['器物轮廓','釉色与装饰','窑口与工艺'],topics:[item.category,item.name,'馆藏参考'],facts:item.pattern,
+ source:item.referenceTitle?`图像参考：${item.referenceTitle} · 大都会艺术博物馆开放馆藏${item.image?' · Public Domain':''}`:'馆藏资料与形态参考见来源链接',
+ links:item.referenceUrl?[item.referenceUrl]:[],image:item.image,imageTitle:item.referenceTitle,imageUrl:item.referenceUrl
+}])));
 function showHistory(reading){
   $('history-card').replaceChildren(...reading.facts.map((fact,i)=>{
     const row=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd');
@@ -1418,7 +1436,8 @@ function showHistory(reading){
     return row;
   }));
   const source=$('history-source');source.replaceChildren(document.createTextNode('参阅　'));
-  (reading.links||[]).forEach((url,i)=>{if(i)source.append(document.createTextNode('　·　'));const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=reading.source.split('；')[i]||'资料来源';source.append(a)});
+  (reading.links||[]).forEach((url,i)=>{if(i)source.append(document.createTextNode('　·　'));const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=reading.source.split('；')[i]||'馆藏记录';source.append(a)});
+  if(reading.image){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');figure.className='history-reference';img.src=reading.image;img.alt=(reading.imageTitle||'馆藏器物')+'，大都会艺术博物馆开放馆藏参考图';img.loading='lazy';caption.textContent=(reading.imageTitle||'馆藏器物')+' · 图片来自大都会艺术博物馆 Open Access，Public Domain。同类别或工艺的馆藏参考图，并非本条目指定器物的实物照。';figure.append(img,caption);source.append(figure)}
 }
 
 function createRenderer(gl) {
@@ -1535,6 +1554,9 @@ const pointers=new Map();
 const controls=$('controls'), pause=$('auto'), back=$('back-button');
 const instruction=$('instruction');
 let renderer, ready=false, current=-1, generation=0, animation=0, lastTime=0, resume=0;
+textures.push(...extraPorcelain.map(item=>textures[item.modelBase]));
+models.push(...extraPorcelain.map(item=>Object.assign({},models[item.modelBase],{title:item.name,era:'馆藏主题 · 形态示意',caption:item.tagline})));
+covers.push(...extraPorcelain.map(item=>item.image||covers[item.modelBase]));
 let yaw=0, pitch=0, zoom=1, paused=motion.matches, entering=false, inView=true, vesselPress=null, vesselDragged=false;
 let activeSection=null,centerX=0,centerY=0,transitionView=null,beforeLesson=false;
 const lesson=$('section-content'),overview=$('overview');
@@ -1731,7 +1753,7 @@ function choosePorcelain(index) {
     detail.hidden=false;
     current=index;
     heroDescription.textContent=p.caption;
-    $('detail-heading').textContent=selected.name+' · '+p.title;
+    $('detail-heading').textContent=index<6?selected.name+' · '+p.title:selected.name+' · '+selected.category+'主题';
     $('context-label').textContent=p.era+'　/　器物细读';
     showHistory(readings[selected.id]);
     const keys='，按数字键 1 看器形，2 看纹样，3 看窑火，Esc 关闭讲解';
@@ -1753,17 +1775,22 @@ porcelain.forEach((p,i)=>{
   button.setAttribute('aria-controls','detail');
   button.setAttribute('aria-expanded','false');
   const coverMotifs=['莲瓣纹','牡丹纹','缠枝莲','梅花纹','子母鸡','山水纹'];
-  button.innerHTML='<span class="pattern-orbit" aria-hidden="true"><span class="pattern-orbit-texture"></span><span class="pattern-orbit-center"></span></span><span class="collection-name">'+p.name+'</span><span class="collection-sub">'+coverMotifs[i]+' · 环饰</span>';
-  const motifIndex=[4,1,0,3,1,2][i],orbit=button.querySelector('.pattern-orbit'),art=button.querySelector('.pattern-orbit-texture');
-  art.style.backgroundImage='url("'+motifSources[motifIndex]+'")';
+  button.innerHTML='<span class="pattern-orbit" aria-hidden="true"><span class="pattern-orbit-texture"></span><span class="pattern-orbit-center"></span></span><span class="collection-name">'+p.name+'</span><span class="collection-sub">'+(p.category||coverMotifs[i%coverMotifs.length])+' · 互动细读</span>';
+  const motifIndex=[4,1,0,3,1,2][i%6],orbit=button.querySelector('.pattern-orbit'),art=button.querySelector('.pattern-orbit-texture');
+  art.style.backgroundImage='url("'+(p.image||motifSources[motifIndex])+'")';
   orbit.style.setProperty('--spin-duration',(48+i*7)+'s');
   orbit.dataset.kind=p.id;
   const center=button.querySelector('.pattern-orbit-center');center.dataset.title=p.name;
   center.textContent='瓷';
-  button.dataset.title=p.name;
+  button.dataset.title=p.name;button.dataset.galleryCategory=i<6?'classics':(['窑口','代表器物','外销瓷'].includes(p.category)?'kiln':p.category==='釉色'?'glaze':'craft');
   button.addEventListener('click',()=>choosePorcelain(i));
   collection.append(button);
 });
+document.querySelectorAll('[data-gallery-filter]').forEach(filter=>filter.addEventListener('click',()=>{
+ const value=filter.dataset.galleryFilter;
+ document.querySelectorAll('[data-gallery-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button===filter)));
+ document.querySelectorAll('.collection-item').forEach(card=>{card.hidden=value!=='all'&&card.dataset.galleryCategory!==value});
+}));
 let comparisonMode=false;
 let detailReturnToStudio=false;
 back.addEventListener('click',()=>{
