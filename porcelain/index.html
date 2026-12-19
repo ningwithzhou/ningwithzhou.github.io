@@ -430,11 +430,102 @@
     .hero { margin-top:18px; }
   }
 
+  /* A clear, celadon-green introduction for the porcelain atlas. */
+  body:not(:has(.workshop:not([hidden]))) { color-scheme:light; background:#edf3ee; }
+  body:not(:has(.workshop:not([hidden]))) .page { width:min(1320px,100%); padding:0 42px 60px; }
+  body:not(:has(.workshop:not([hidden]))) .topbar { min-height:82px; gap:20px; color:#3b655b; border-bottom-color:#cfddd4; letter-spacing:.03em; }
+  .topbar-brand { display:flex; align-items:center; gap:13px; min-width:235px; }
+  .topbar-brand-copy { display:grid; gap:3px; }
+  .topbar-brand-copy strong { font-size:16px; font-weight:400; letter-spacing:.12em; }
+  .topbar-brand-copy small { color:#758d82; font:10px Arial,"PingFang SC",sans-serif; letter-spacing:.13em; }
+  .landing-nav { display:flex; align-items:center; gap:clamp(18px,3vw,42px); margin-left:auto; }
+  .landing-nav a { color:#516e63; font-size:14px; text-decoration:none; }
+  .landing-nav a:hover,.landing-nav a:focus-visible { color:#a34f3d; text-decoration:underline; text-underline-offset:5px; }
+  body:not(:has(.workshop:not([hidden]))) .topbar #market-open { background:transparent; border-color:#bdd0c4; color:#48685d; }
+  body:not(:has(.workshop:not([hidden]))) .topbar #workshop-open { min-height:42px; padding-inline:17px; background:#28594f; border:1px solid #28594f; border-radius:2px; white-space:nowrap; }
+  .cover { display:block; min-height:0; padding:30px 0 24px; }
+  .cover-hero { display:grid; grid-template-columns:minmax(0,1.06fr) minmax(330px,.94fr); align-items:stretch; min-height:530px; overflow:hidden; background:#376b5e; }
+  .cover-heading { align-self:center; width:auto; max-width:620px; margin:0; padding:clamp(42px,6vw,84px); }
+  .cover-heading::before { content:"一部可以亲手探索的瓷器图鉴"; display:block; margin:0 0 24px; color:#d1e3d7; font:12px Arial,"PingFang SC",sans-serif; letter-spacing:.12em; }
+  .cover-heading h1 { margin:0 0 15px; color:#f7f5eb; font-size:clamp(57px,7vw,91px); font-weight:400; letter-spacing:.12em; line-height:1.14; }
+  .cover-heading>p:not(.cover-intro) { margin:0; color:#e0ebe0; font-size:clamp(16px,2vw,21px); letter-spacing:.08em; }
+  .cover-rule { margin-top:27px; color:#f0d5a7; font-size:14px; letter-spacing:.13em; }
+  .cover-rule::after { width:55px; background:#c9d9cc; }
+  .cover-heading .cover-intro { max-width:390px; margin:14px 0 0; color:#e0eade; font:14px/1.9 Arial,"PingFang SC",sans-serif; letter-spacing:.03em; }
+  .cover-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:30px; }
+  .cover-primary,.cover-secondary { display:inline-flex; align-items:center; justify-content:center; gap:22px; min-height:48px; padding:0 18px; font:14px Arial,"PingFang SC",sans-serif; text-decoration:none; cursor:pointer; }
+  .cover-primary { color:#25483f; background:#f3f1e6; border:1px solid #f3f1e6; }
+  .cover-primary:hover { background:#fff; }
+  .cover-secondary { color:#f3f1e6; background:transparent; border:1px solid #a9c7b4; }
+  .cover-secondary:hover { background:#ffffff12; }
+  .cover-primary:focus-visible,.cover-secondary:focus-visible { outline:2px solid #f0d5a7; outline-offset:3px; }
+  .cover-art { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; min-width:0; margin:24px; padding:28px 22px 21px; background:#eef2e9; border:1px solid #dce5d8; }
+  .cover-art svg { display:block; width:min(100%,390px); height:auto; max-height:375px; }
+  .cover-art-caption { width:100%; display:flex; justify-content:space-between; gap:15px; padding-top:13px; border-top:1px solid #cad9cc; color:#4d6f62; font:11px/1.6 Arial,"PingFang SC",sans-serif; letter-spacing:.08em; }
+  .cover-art-caption span:last-child { color:#8b6653; text-align:right; }
+  .cover-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 48px; border:1px solid #cadbd0; border-top:0; background:#e3ece4; }
+  .cover-stat { display:flex; align-items:baseline; justify-content:center; gap:10px; min-height:83px; padding:16px 10px; color:#355b50; }
+  .cover-stat+.cover-stat { border-left:1px solid #cadbd0; }
+  .cover-stat strong { font-size:28px; font-weight:400; font-variant-numeric:lining-nums; }
+  .cover-stat span { color:#748a7f; font:12px Arial,"PingFang SC",sans-serif; letter-spacing:.07em; }
+  .collection-heading { margin-bottom:17px; }
+  .collection-heading h2 { color:#294d43; font-size:24px; }
+  .collection-heading p { color:#6d8177; }
+  .collection-filters { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 23px; }
+  .collection-filters button { padding:8px 13px; border:1px solid #cbd9ce; color:#526e62; background:#f8faf6; cursor:pointer; font:12px Arial,"PingFang SC",sans-serif; }
+  .collection-filters button[aria-pressed="true"] { border-color:#376b5e; color:white; background:#376b5e; }
+  .collection-item,.collection-item:first-child,.collection-item:last-child { border-color:#d8e2d9; background:#f8faf6; box-shadow:0 4px 16px #264d3b09; }
+  .pattern-orbit { background:radial-gradient(circle,#f8faf6 0 52%,#9dbdaf 53% 54%,#d6e3d8 56% 58%,transparent 59%); }
+  .pattern-orbit-center { color:#426c5c; border-color:#a6c0b0; background:radial-gradient(circle,#f8faf6,#e2ece3); }
+  .cover-enter { color:#71857a; }
+  body:not(:has(.workshop:not([hidden]))) .cover-enter { padding-top:17px; border-top:1px solid #d5e0d7; }
+  @media(max-width:900px) {
+    body:not(:has(.workshop:not([hidden]))) .page { padding-inline:25px; }
+    .topbar-brand { min-width:0; }
+    .landing-nav { gap:15px; }
+    .landing-nav a { font-size:13px; }
+    .cover-hero { grid-template-columns:minmax(0,1fr) minmax(270px,.82fr); min-height:475px; }
+    .cover-heading { padding:36px; }
+    .cover-art { margin:18px; padding:22px 16px 17px; }
+  }
+  @media(max-width:700px) {
+    body:not(:has(.workshop:not([hidden]))) .page { padding:0 16px 34px; }
+    body:not(:has(.workshop:not([hidden]))) .topbar { min-height:67px; flex-wrap:wrap; gap:10px; padding-block:9px; }
+    .topbar-brand { flex:1; }
+    .topbar-brand-copy strong { font-size:14px; }
+    .topbar-brand-copy small { font-size:9px; }
+    .topbar #market-open { display:none; }
+    body:not(:has(.workshop:not([hidden]))) .topbar #workshop-open { min-height:38px; padding:6px 9px; font-size:11px; }
+    .landing-nav { order:3; width:100%; justify-content:space-around; margin:0; padding-top:8px; border-top:1px solid #d8e3da; }
+    .cover { padding:18px 0 18px; }
+    .cover-hero { grid-template-columns:1fr; gap:0; min-height:0; }
+    .cover-heading { order:1; padding:27px 23px 28px; }
+    .cover-heading::before { margin-bottom:14px; font-size:10px; }
+    .cover-heading h1 { font-size:clamp(47px,13vw,68px); letter-spacing:.09em; }
+    .cover-heading>p:not(.cover-intro) { font-size:16px; }
+    .cover-rule { margin-top:18px; font-size:12px; }
+    .cover-intro { font-size:13px; }
+    .cover-actions { gap:9px; margin-top:21px; }
+    .cover-primary,.cover-secondary { min-height:44px; gap:12px; padding-inline:12px; font-size:12px; }
+    .cover-art { order:0; gap:10px; margin:14px 14px 0; padding:14px 15px 12px; }
+    .cover-art svg { width:min(100%,242px); max-height:222px; }
+    .cover-art-caption { padding-top:9px; font-size:9px; }
+    .cover-stats { margin-bottom:34px; }
+    .cover-stat { flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:68px; padding:9px 4px; }
+    .cover-stat strong { font-size:22px; }
+    .cover-stat span { font-size:10px; text-align:center; }
+    .collection-heading h2 { font-size:21px; }
+    .collection-filters { gap:6px; margin-block:14px 18px; }
+    .collection-filters button { padding:7px 9px; font-size:11px; }
+  }
+  @media(prefers-reduced-motion:reduce) { .cover-primary,.cover-secondary { transition:none; } }
+
 
   /* Refined ceramic design workspace inspired by the supplied interface. */
   body:has(.workshop:not([hidden])) { background:#f3f1ed; color:#29251f; }
   body:has(.workshop:not([hidden])) .page { width:100%; max-width:none; padding:0 22px 28px; }
   body:has(.workshop:not([hidden])) .topbar { min-height:62px; color:#5c554d; letter-spacing:.04em; border-bottom:1px solid #e3dfd8; }
+  body:has(.workshop:not([hidden])) .landing-nav { display:none; }
   body:has(.workshop:not([hidden])) .topbar .seal { color:#fff; background:#b84234; border:0; border-radius:9px; }
   body:has(.workshop:not([hidden])) .workshop-open { display:none; }
   .studio-topbar { min-height:72px; margin:0 -22px 16px; padding:0 26px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; background:#fff; border-bottom:1px solid #e8e4dd; }
@@ -744,11 +835,38 @@
     <div class="loading-card"><span class="seal">瓷</span><h2>瓷色正在展开</h2><progress aria-label="页面载入中"></progress><p>正在加载，请耐心等待。<br>网络较慢时，图片与器物模型可能需要更多时间。</p><button type="button" onclick="location.reload()">重新加载</button></div>
   </div>
   <main class="page">
-    <header class="topbar"><span class="seal">瓷</span><span>中国瓷色 · 器物与窑火</span><button class="workshop-open shop-launch" id="market-open" type="button">文创馆　↗</button><button class="workshop-open" id="workshop-open" type="button">入器作 · 自制一器　↗</button></header>
+    <header class="topbar"><div class="topbar-brand"><span class="seal">瓷</span><span class="topbar-brand-copy"><strong>中国瓷色</strong><small>器物图鉴 · 窑火与风雅</small></span></div><nav class="landing-nav" aria-label="首页导航"><a href="#collection-title">器物图鉴</a><a href="#collection-filters">按类别浏览</a><a href="./sources.html">资料来源</a></nav><button class="workshop-open shop-launch" id="market-open" type="button">文创馆　↗</button><button class="workshop-open" id="workshop-open" type="button">入器作 · 自制一器　↗</button></header>
     <section class="cover" id="cover" aria-label="瓷器封面展厅">
-      <div class="cover-heading"><h1>中国瓷色</h1><p>42 件器物 · 窑火、釉色与风雅</p><div class="cover-rule">择一器，入其境</div><p class="cover-intro">亲手组合器形、釉色与纹样，在创作中认识瓷器。</p><button id="cover-workshop" type="button">开始设计瓷器 <span aria-hidden="true">↗</span></button></div>
-      <div class="collection-heading"><h2>器物图鉴</h2><p>从六类经典瓷器继续探索窑口、釉色、工艺与代表器物。</p></div>
-      <nav class="collection-filters" aria-label="筛选器物"><button type="button" data-gallery-filter="all" aria-pressed="true">全部 42 件</button><button type="button" data-gallery-filter="classics" aria-pressed="false">现有六类</button><button type="button" data-gallery-filter="kiln" aria-pressed="false">窑口与代表器物</button><button type="button" data-gallery-filter="glaze" aria-pressed="false">特别釉色</button><button type="button" data-gallery-filter="craft" aria-pressed="false">工艺与造型</button></nav><div class="collection" id="collection"></div>
+      <div class="cover-hero">
+        <div class="cover-heading"><h1>中国瓷色</h1><p>一抹青白，千年窑火</p><div class="cover-rule">从器物，读懂中国瓷</div><p class="cover-intro">循着器形、釉色与纹样，走近一件件瓷器。旋转细看，也可以亲手设计一件自己的作品。</p><div class="cover-actions"><a class="cover-primary" href="#collection-title">浏览器物图鉴 <span aria-hidden="true">↓</span></a><button class="cover-secondary" id="cover-workshop" type="button">亲手设计瓷器 <span aria-hidden="true">↗</span></button></div></div>
+        <figure class="cover-art" aria-label="青花瓷瓶插画">
+          <svg viewBox="0 0 380 380" role="img" aria-labelledby="cover-vase-title cover-vase-desc">
+            <title id="cover-vase-title">青花长颈瓶</title><desc id="cover-vase-desc">以蓝色缠枝花纹装饰的青白瓷瓶插画</desc>
+            <defs>
+              <linearGradient id="porcelain-glaze" x1="0" x2="1"><stop offset="0" stop-color="#bacfc3"/><stop offset=".23" stop-color="#f8f8ef"/><stop offset=".69" stop-color="#edf2e9"/><stop offset="1" stop-color="#acbeb1"/></linearGradient>
+              <linearGradient id="blue-pigment" x1="0" x2="1"><stop stop-color="#244c80"/><stop offset=".48" stop-color="#416b9b"/><stop offset="1" stop-color="#203e6a"/></linearGradient>
+              <clipPath id="vase-surface"><path d="M143 50 Q190 56 237 50 L228 87 Q225 101 234 116 C254 140 285 156 290 191 C297 244 271 292 242 316 Q231 325 226 338 L154 338 Q149 325 138 316 C109 292 83 244 90 191 C95 156 126 140 146 116 Q155 101 152 87 Z"/></clipPath>
+            </defs>
+            <ellipse cx="190" cy="350" rx="83" ry="11" fill="#71877b" opacity=".22"/>
+            <path d="M143 50 Q190 56 237 50 L228 87 Q225 101 234 116 C254 140 285 156 290 191 C297 244 271 292 242 316 Q231 325 226 338 L154 338 Q149 325 138 316 C109 292 83 244 90 191 C95 156 126 140 146 116 Q155 101 152 87 Z" fill="url(#porcelain-glaze)" stroke="#9aafa2" stroke-width="2"/>
+            <g clip-path="url(#vase-surface)" fill="none" stroke="url(#blue-pigment)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M145 56 Q190 62 235 56 M149 71 Q190 77 231 71 M146 111 Q190 120 234 111" stroke-width="3"/>
+              <path d="M96 198 Q140 185 190 200 T284 198 M91 270 Q140 254 190 270 T289 270 M125 319 Q190 333 255 319" stroke-width="2.5" opacity=".9"/>
+              <path d="M112 224 Q144 206 175 224 M205 224 Q238 205 270 224 M111 288 Q143 270 174 288 M206 288 Q238 270 269 288" stroke-width="2.5"/>
+              <path d="M130 217 Q119 202 120 192 Q136 198 137 213 M151 213 Q147 197 152 188 Q166 198 162 213 M220 213 Q218 197 226 188 Q237 201 231 215 M244 216 Q250 200 262 195 Q264 210 253 220 M130 281 Q119 266 121 256 Q137 262 138 277 M151 278 Q148 261 155 252 Q168 263 162 279 M219 278 Q218 263 226 253 Q237 267 231 281 M245 282 Q252 266 263 261 Q264 276 253 286" stroke-width="2.6"/>
+              <g stroke-width="2.4"><path d="M178 206 C170 198 176 188 185 191 C189 180 201 185 200 195 C210 197 208 209 199 211 C194 221 183 217 184 210Z M250 250 C243 242 249 233 258 236 C262 226 274 231 273 240 C283 242 281 254 272 256 C267 266 256 262 256 255Z M117 251 C109 243 115 234 124 237 C128 227 140 232 139 241 C149 243 147 255 138 257 C133 267 122 263 122 256Z"/></g>
+              <path d="M153 325 Q190 335 227 325 M152 332 Q190 341 228 332" stroke-width="3"/>
+            </g>
+            <path d="M144 49 Q190 42 236 49 Q190 61 144 49Z" fill="#e8eee5" stroke="#92aa9b" stroke-width="2"/>
+            <path d="M151 53 Q190 59 229 53" fill="none" stroke="#426c93" stroke-width="2"/>
+            <path d="M155 338 Q190 344 225 338 L229 347 Q190 354 151 347 Z" fill="url(#porcelain-glaze)" stroke="#92aa9b" stroke-width="2"/>
+          </svg>
+          <figcaption class="cover-art-caption"><span>青花 · 缠枝纹</span><span>蓝白纹样 / 釉下彩绘</span></figcaption>
+        </figure>
+      </div>
+      <div class="cover-stats" aria-label="图鉴内容"><div class="cover-stat"><strong>42</strong><span>件器物图鉴</span></div><div class="cover-stat"><strong>06</strong><span>经典瓷器类别</span></div><div class="cover-stat"><strong>36</strong><span>延伸探索条目</span></div></div>
+      <div class="collection-heading"><h2 id="collection-title">器物图鉴</h2><p>从六类经典瓷器继续探索窑口、釉色、工艺与代表器物。</p></div>
+      <nav class="collection-filters" id="collection-filters" aria-label="筛选器物"><button type="button" data-gallery-filter="all" aria-pressed="true">全部 42 件</button><button type="button" data-gallery-filter="classics" aria-pressed="false">现有六类</button><button type="button" data-gallery-filter="kiln" aria-pressed="false">窑口与代表器物</button><button type="button" data-gallery-filter="glaze" aria-pressed="false">特别釉色</button><button type="button" data-gallery-filter="craft" aria-pressed="false">工艺与造型</button></nav><div class="collection" id="collection"></div>
       <div class="cover-enter">点击器物可打开侧边栏或底部的互动知识介绍</div>
     </section>
     <section class="detail" id="detail" aria-label="瓷器互动介绍">
