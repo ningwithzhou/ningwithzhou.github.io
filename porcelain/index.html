@@ -912,6 +912,7 @@
 <div class="market-toast" id="market-toast" hidden role="status"></div>
 
   <script src="extended-catalog.js"></script>
+  <script src="extended-details.js"></script>
   <script>
     const sections = ["form", "pattern", "kiln"];
 
@@ -966,15 +967,37 @@
       }
     ];
 
-    const extraCategoryColor={"窑口":"jade","代表器物":"blue","外销瓷":"blue","塑像":"white","工艺":"white","釉色":"red","彩绘":"doucai","造型":"blue"};
-    const extraPorcelain=(window.EXTRA_PORCELAIN||[]).map(item=>({
-      id:item.id,name:item.name,color:extraCategoryColor[item.category]||"white",category:item.category,
-      tagline:item.tagline,intro:item.intro,
-      form:[item.intro,"观察口沿、器身与底足之间的比例变化。展厅模型为便于交互而制作的形态示意。",item.lesson],
-      pattern:[item.facts[0],item.facts[1],item.lesson],
-      kiln:[item.facts[2],"胎、釉、装饰与烧成方式共同决定器物效果，具体信息请对照馆藏来源阅读。",item.lesson],
-      image:item.image||null,modelBase:item.modelBase,referenceTitle:item.refTitle||null,referenceUrl:item.metUrl||('https://www.metmuseum.org/art/collection/search?q='+encodeURIComponent(item.searchTerm||item.name))
-    }));
+    const extraCategoryColor={"窑口":"jade","代表器物":"blue","外销瓷":"blue","塑像":"white","工艺":"white","釉色":"red","彩绘":"doucai","造型":"blue","综合工艺":"doucai"};
+    function makeAddedTexture(item,detail){
+      const c=document.createElement('canvas');c.width=768;c.height=768;const g=c.getContext('2d'),[r,gg,b]=detail.color;
+      const wash=g.createLinearGradient(0,0,768,768);wash.addColorStop(0,`rgb(${Math.min(255,r+26)},${Math.min(255,gg+26)},${Math.min(255,b+26)})`);wash.addColorStop(.48,`rgb(${r},${gg},${b})`);wash.addColorStop(1,`rgb(${Math.max(0,r-24)},${Math.max(0,gg-24)},${Math.max(0,b-24)})`);g.fillStyle=wash;g.fillRect(0,0,768,768);
+      let seed=0;for(const ch of item.id)seed=(seed*31+ch.charCodeAt(0))>>>0;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+      const motif=detail.motif||'plain',blue=motif.includes('blue')||motif.includes('qingbai')||motif.includes('cizhou')?'#264f7d':'#634a34',accent=motif.includes('red')?'#a83d31':motif.includes('peacock')?'#31836f':motif.includes('famille')||motif.includes('flowers')?'#bd6045':'#b5985a';
+      g.save();g.globalAlpha=.34;g.strokeStyle=motif.includes('blue')?'#174777':accent;g.fillStyle=motif.includes('blue')?'#174777':accent;g.lineWidth=3;
+      if(motif.includes('crackle')){for(let i=0;i<90;i++){let x=rand()*768,y=rand()*768;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=(rand()-.5)*95;y+=rand()*75;g.lineTo(x,y)}g.stroke()}}
+      else if(motif.includes('splash')||motif.includes('flamb')){for(let i=0;i<25;i++){const x=rand()*768,y=rand()*768,rad=24+rand()*110;const grad=g.createRadialGradient(x,y,2,x,y,rad);grad.addColorStop(0,motif.includes('jun')?'#773b68':accent);grad.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=grad;g.beginPath();g.ellipse(x,y,rad,rad*(.35+rand()*.5),rand()*3,0,Math.PI*2);g.fill()}}
+      else if(motif==='linglong'||motif==='openwork'){g.globalAlpha=.48;for(let y=44;y<768;y+=72)for(let x=34+(Math.round(y/72)%2)*36;x<768;x+=72){g.beginPath();g.arc(x,y,12,0,Math.PI*2);g.fillStyle='#f1eedf';g.fill();g.strokeStyle='#7b765e';g.stroke()}}
+      else if(motif==='marbled'){for(let k=0;k<9;k++){g.beginPath();for(let x=0;x<=768;x+=12){const y=k*93+Math.sin(x/55+k)*28+Math.sin(x/19+k*1.8)*9;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
+      else if(motif==='kraak-panels'||motif==='canton-export'||motif==='hundred-flowers'||motif==='porcelain-mother'||motif==='turning-vase'){for(let y=70;y<768;y+=170){g.beginPath();g.moveTo(0,y);g.lineTo(768,y);g.stroke();for(let x=65;x<768;x+=155){g.beginPath();g.arc(x,y-44,32+rand()*10,0,Math.PI*2);g.stroke();g.beginPath();g.arc(x,y-44,9,0,Math.PI*2);g.fill()}}}
+      else if(motif.includes('peony')||motif.includes('peaches')||motif.includes('landscape')||motif.includes('ink')||motif.includes('enamel')||motif.includes('snuff')){for(let i=0;i<34;i++){const x=rand()*768,y=rand()*768,rad=12+rand()*26;g.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4;g.ellipse(x+Math.cos(a)*rad*.56,y+Math.sin(a)*rad*.56,rad*.43,rad*.7,a,0,Math.PI*2)}g.stroke();g.beginPath();g.arc(x,y,3,0,Math.PI*2);g.fill()}}
+      else if(motif.includes('blue')||motif.includes('cizhou')||motif.includes('qingbai')){for(let y=54;y<768;y+=110){g.beginPath();for(let x=0;x<=768;x+=14){const yy=y+Math.sin(x/45+y)*17;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke();for(let x=90;x<768;x+=185){g.beginPath();g.arc(x,y-12,25,0,Math.PI*2);g.stroke()}}}
+      else if(motif.includes('tea')||motif.includes('tortoise')||motif.includes('fruit')){for(let i=0;i<140;i++){g.globalAlpha=.16+rand()*.25;g.beginPath();g.arc(rand()*768,rand()*768,2+rand()*10,0,Math.PI*2);g.fill()}}
+      else {for(let y=60;y<768;y+=160){g.beginPath();g.moveTo(0,y);g.lineTo(768,y);g.stroke()}}
+      g.restore();return c.toDataURL('image/png');
+    }
+    function makeAddedModel(item,detail){
+      const outer=detail.profile.map(([y,r])=>[y*5,r*2.8]),height=outer.at(-1)[0],wall=detail.wall||4;
+      const inner=outer.slice(0,-1).map(([y,r])=>[Math.max(2,Math.min(height-wall*1.6,y)),Math.max(1,r-wall*1.25)]).filter((p,i,a)=>!i||p[0]>a[i-1][0]+.5);
+      inner.push([Math.max(2,height-wall*1.7),0]);
+      const cover=document.createElement('canvas');cover.width=460;cover.height=500;const g=cover.getContext('2d'),[r,gg,b]=detail.color,maxR=Math.max(...outer.map(p=>p[1])),innerHeight=height;
+      const path=new Path2D();for(let i=0;i<outer.length;i++){const [y,rad]=outer[i],x=230+rad/maxR*148,yy=24+y/innerHeight*438;i?path.lineTo(x,yy):path.moveTo(x,yy)}for(let i=outer.length-1;i>=0;i--){const [y,rad]=outer[i],x=230-rad/maxR*148,yy=24+y/innerHeight*438;path.lineTo(x,yy)}path.closePath();
+      const grad=g.createLinearGradient(74,0,385,0);grad.addColorStop(0,`rgb(${Math.max(0,r-35)},${Math.max(0,gg-35)},${Math.max(0,b-35)})`);grad.addColorStop(.48,`rgb(${Math.min(255,r+26)},${Math.min(255,gg+26)},${Math.min(255,b+26)})`);grad.addColorStop(1,`rgb(${Math.max(0,r-18)},${Math.max(0,gg-18)},${Math.max(0,b-18)})`);g.fillStyle='#f5f3ed';g.fillRect(0,0,460,500);g.save();g.clip(path);g.fillStyle=grad;g.fill(path);g.globalAlpha=.3;g.strokeStyle=detail.motif.includes('blue')?'#214d7a':detail.motif.includes('red')?'#a83d31':'#9d895f';g.lineWidth=2;for(let y=90;y<470;y+=72){g.beginPath();g.moveTo(70,y);g.bezierCurveTo(160,y-26,300,y+28,390,y);g.stroke()}g.restore();g.strokeStyle='rgba(55,51,42,.48)';g.lineWidth=2;g.stroke(path);return {model:{era:detail.era,title:item.name,caption:item.intro,pitch:.08,base:detail.color.map(x=>x/255),gloss:detail.gloss,wall,occlusion:.36,profile:outer,inner,...(detail.flower?{flower:true}:{}),...(detail.wide?{wide:true}:{}),...(detail.handles?{handles:true}:{}),...(detail.octagonal?{octagonal:true}:{})},texture:makeAddedTexture(item,detail),preview:cover.toDataURL('image/png')};
+    }
+    const extraPorcelain=(window.EXTRA_PORCELAIN||[]).map(item=>{
+      const detail=(window.EXTENDED_DETAILS||{})[item.id];if(!detail)throw new Error('缺少新增器物模型资料：'+item.id);
+      const added=makeAddedModel(item,detail),referenceUrl='https://www.dpm.org.cn/collections/search.html?times=0&types=0&category_id=0&dbg=0&names='+encodeURIComponent(item.name)+'&objno=';
+      return {id:item.id,name:item.name,color:extraCategoryColor[item.category]||'white',category:item.category,tagline:item.tagline,intro:item.intro,form:[detail.facts[2],detail.facts[0],'旋转模型观察口沿、肩腹、足部及附件之间的比例关系。屏幕呈现的是按典型器形重建的数字模型，不是文物扫描。'],pattern:[detail.facts[0],detail.facts[1],detail.facts[2]],kiln:[detail.facts[1],detail.facts[0],detail.facts[2]],image:null,patternPreview:added.preview,model:added.model,texture:added.texture,referenceTitle:'故宫博物院藏品检索：'+item.name,referenceUrl,sourceText:'资料入口：故宫博物院藏品检索（中文）'};
+    });
     porcelain.push(...extraPorcelain);
     let selected = porcelain[0];
     const collection = document.getElementById("collection");
@@ -1422,9 +1445,8 @@ const readings = {
   }
 };
 Object.assign(readings,Object.fromEntries(extraPorcelain.map(item=>[item.id,{
- limits:[.28,.88],parts:['器物轮廓','釉色与装饰','窑口与工艺'],topics:[item.category,item.name,'馆藏参考'],facts:item.pattern,
- source:item.referenceTitle?`图像参考：${item.referenceTitle} · 大都会艺术博物馆开放馆藏${item.image?' · Public Domain':''}`:'馆藏资料与形态参考见来源链接',
- links:item.referenceUrl?[item.referenceUrl]:[],image:item.image,imageTitle:item.referenceTitle,imageUrl:item.referenceUrl
+ limits:[.3,.86],parts:['器物轮廓','釉色与装饰','窑口与工艺'],topics:[item.category,item.name,'资料与观察'],facts:(window.EXTENDED_DETAILS[item.id]||{}).facts,
+ source:item.sourceText,links:[item.referenceUrl],image:null
 }])));
 function showHistory(reading){
   $('history-card').replaceChildren(...reading.facts.map((fact,i)=>{
@@ -1437,7 +1459,7 @@ function showHistory(reading){
   }));
   const source=$('history-source');source.replaceChildren(document.createTextNode('参阅　'));
   (reading.links||[]).forEach((url,i)=>{if(i)source.append(document.createTextNode('　·　'));const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=reading.source.split('；')[i]||'馆藏记录';source.append(a)});
-  if(reading.image){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');figure.className='history-reference';img.src=reading.image;img.alt=(reading.imageTitle||'馆藏器物')+'，大都会艺术博物馆开放馆藏参考图';img.loading='lazy';caption.textContent=(reading.imageTitle||'馆藏器物')+' · 图片来自大都会艺术博物馆 Open Access，Public Domain。同类别或工艺的馆藏参考图，并非本条目指定器物的实物照。';figure.append(img,caption);source.append(figure)}
+if(reading.note){const note=document.createElement('p');note.className='history-note';note.textContent=reading.note;source.append(note)}
 }
 
 function createRenderer(gl) {
@@ -1554,9 +1576,9 @@ const pointers=new Map();
 const controls=$('controls'), pause=$('auto'), back=$('back-button');
 const instruction=$('instruction');
 let renderer, ready=false, current=-1, generation=0, animation=0, lastTime=0, resume=0;
-textures.push(...extraPorcelain.map(item=>textures[item.modelBase]));
-models.push(...extraPorcelain.map(item=>Object.assign({},models[item.modelBase],{title:item.name,era:'馆藏主题 · 形态示意',caption:item.tagline})));
-covers.push(...extraPorcelain.map(item=>item.image||covers[item.modelBase]));
+textures.push(...extraPorcelain.map(item=>item.texture));
+models.push(...extraPorcelain.map(item=>item.model));
+covers.push(...extraPorcelain.map(item=>item.patternPreview));
 let yaw=0, pitch=0, zoom=1, paused=motion.matches, entering=false, inView=true, vesselPress=null, vesselDragged=false;
 let activeSection=null,centerX=0,centerY=0,transitionView=null,beforeLesson=false;
 const lesson=$('section-content'),overview=$('overview');
@@ -1777,7 +1799,7 @@ porcelain.forEach((p,i)=>{
   const coverMotifs=['莲瓣纹','牡丹纹','缠枝莲','梅花纹','子母鸡','山水纹'];
   button.innerHTML='<span class="pattern-orbit" aria-hidden="true"><span class="pattern-orbit-texture"></span><span class="pattern-orbit-center"></span></span><span class="collection-name">'+p.name+'</span><span class="collection-sub">'+(p.category||coverMotifs[i%coverMotifs.length])+' · 互动细读</span>';
   const motifIndex=[4,1,0,3,1,2][i%6],orbit=button.querySelector('.pattern-orbit'),art=button.querySelector('.pattern-orbit-texture');
-  art.style.backgroundImage='url("'+(p.image||motifSources[motifIndex])+'")';
+  art.style.backgroundImage='url("'+(p.patternPreview||p.image||motifSources[motifIndex])+'")';
   orbit.style.setProperty('--spin-duration',(48+i*7)+'s');
   orbit.dataset.kind=p.id;
   const center=button.querySelector('.pattern-orbit-center');center.dataset.title=p.name;

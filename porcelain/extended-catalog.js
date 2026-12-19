@@ -12,10 +12,10 @@ window.EXTRA_PORCELAIN = [
       "开片是釉层与胎体冷却收缩不同所形成的纹理。"
     ],
     "modelBase": 0,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP323428.jpg",
-    "refTitle": "Brush washer",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/52683",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Ru ware brush washer"
   },
   {
@@ -31,10 +31,10 @@ window.EXTRA_PORCELAIN = [
       "花盆的宽口与厚重轮廓适合陈设，也便于观察釉色。"
     ],
     "modelBase": 0,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-47102-001.jpg",
-    "refTitle": "Flower Pot",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/50242",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Jun ware purple splashed flower pot"
   },
   {
@@ -50,10 +50,10 @@ window.EXTRA_PORCELAIN = [
       "传世哥窑的窑址、年代与文献记载仍有讨论，不能只凭开片认定窑口。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP206474.jpg",
-    "refTitle": "Incense Burner with Cover",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/58855",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Ge ware fish handle incense burner"
   },
   {
@@ -69,10 +69,10 @@ window.EXTRA_PORCELAIN = [
       "官窑服务宫廷，器物的造型与审美和宫廷需求相关。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP256953.jpg",
-    "refTitle": "Dish",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/42442",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Southern Song Guan ware dish"
   },
   {
@@ -88,10 +88,10 @@ window.EXTRA_PORCELAIN = [
       "耀州窑是北方重要窑场，青瓷烧造尤为知名。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-14609-072.jpg",
-    "refTitle": "Jar with Peony Scroll",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/42432",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Yaozhou carved peony bowl"
   },
   {
@@ -107,10 +107,10 @@ window.EXTRA_PORCELAIN = [
       "民窑装饰题材丰富，画法往往鲜活直接。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-14610-015.jpg",
-    "refTitle": "Pillow with landscapes featuring Daoist figures and a tiger",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/75591",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Cizhou painted pillow"
   },
   {
@@ -126,10 +126,10 @@ window.EXTRA_PORCELAIN = [
       "现有白瓷主题侧重瓶器和釉色，这件转向人物造型与模制工艺。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-15944-051.jpg",
-    "refTitle": "Base of a pillow in the form of a boy",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/42458",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Ding ware child pillow"
   },
   {
@@ -145,10 +145,10 @@ window.EXTRA_PORCELAIN = [
       "德化白瓷塑像曾广泛流通，反映陶瓷贸易与宗教文化交流。"
     ],
     "modelBase": 2,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18152-001.jpg",
-    "refTitle": "White-Robed Guanyin",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/45842",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Dehua porcelain Guanyin"
   },
   {
@@ -165,9 +165,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 0,
     "image": null,
-    "refTitle": "Decorative ewer",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Qingbai carved ewer"
   },
   {
@@ -203,9 +203,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 0,
     "image": null,
-    "refTitle": "Plate",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Ming Kraak porcelain plate"
   },
   {
@@ -222,9 +222,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 2,
     "image": null,
-    "refTitle": "Vase",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Langyao red vase"
   },
   {
@@ -241,9 +241,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 2,
     "image": null,
-    "refTitle": "Dish with immortals playing weiqi",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Xuande sacrificial red dish"
   },
   {
@@ -259,10 +259,10 @@ window.EXTRA_PORCELAIN = [
       "柳叶瓶颈部修长，器身线条适合展现单色釉面。"
     ],
     "modelBase": 2,
-    "image": "https://images.metmuseum.org/CRDImages/es/web-large/DP-15275-023.jpg",
-    "refTitle": "Vase",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/198685",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Kangxi peachbloom willow leaf vase"
   },
   {
@@ -279,9 +279,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 2,
     "image": null,
-    "refTitle": "Vase",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Jilan blue glazed tianqiuping"
   },
   {
@@ -297,10 +297,10 @@ window.EXTRA_PORCELAIN = [
       "棒槌瓶的直身轮廓使釉面纹理更容易被比较。"
     ],
     "modelBase": 2,
-    "image": "https://images.metmuseum.org/CRDImages/es/web-large/DP-13079-018.jpg",
-    "refTitle": "Vase (one of a pair)",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/205296",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "splashed blue glaze porcelain vase"
   },
   {
@@ -316,10 +316,10 @@ window.EXTRA_PORCELAIN = [
       "荸荠瓶器腹丰润、足部收束，名称来自轮廓联想。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/29_100_284_O1.jpg",
-    "refTitle": "Vase with Elephant Handles",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/50036",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "tea dust glaze pear shaped vase"
   },
   {
@@ -335,10 +335,10 @@ window.EXTRA_PORCELAIN = [
       "石榴尊以器形呼应石榴意象，常见于陈设器。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/es/web-large/DP325965.jpg",
-    "refTitle": "Bottle vase",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/239356",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "flambe glazed pomegranate zun"
   },
   {
@@ -354,10 +354,10 @@ window.EXTRA_PORCELAIN = [
       "黑釉茶盏兼具饮茶功能与观赏性，釉面变化是重要审美特征。"
     ],
     "modelBase": 1,
-    "image": "https://images.metmuseum.org/CRDImages/rl/web-large/1680-1.jpg",
-    "refTitle": "Bowl",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/460691",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Chinese tortoiseshell glaze bowl"
   },
   {
@@ -374,9 +374,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 2,
     "image": null,
-    "refTitle": "Maebyeong (plum bottle) decorated with cranes and clouds",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "peacock green glazed plum vase"
   },
   {
@@ -392,10 +392,10 @@ window.EXTRA_PORCELAIN = [
       "黄釉是覆盖器面的釉色，和五彩中的黄色绘饰不同。"
     ],
     "modelBase": 2,
-    "image": "https://images.metmuseum.org/CRDImages/es/web-large/ES2294.jpg",
-    "refTitle": "Dish",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/205517",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Chinese yellow glazed porcelain dish"
   },
   {
@@ -430,10 +430,10 @@ window.EXTRA_PORCELAIN = [
       "釉上彩绘制完成后还需低温复烧。"
     ],
     "modelBase": 4,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP249036.jpg",
-    "refTitle": "Vase with Nine Peaches",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/42317",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "famille rose nine peaches vase"
   },
   {
@@ -450,7 +450,7 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 4,
     "image": null,
-    "refTitle": "Landscape Bowl",
+    "refTitle": null,
     "metUrl": null,
     "publicDomain": false,
     "searchTerm": "Qing falangcai landscape bowl"
@@ -468,10 +468,10 @@ window.EXTRA_PORCELAIN = [
       "外销瓷体现了中国工艺与海外订制、贸易的互动。"
     ],
     "modelBase": 4,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP-24667-001.jpg",
-    "refTitle": "Plate with birds and flowers",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/40798",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Canton enamel export porcelain plate"
   },
   {
@@ -488,9 +488,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 4,
     "image": null,
-    "refTitle": "Ema (Votive Painting) of a Chinese Lion Led by King Uten (Utennō)",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "ink painting porcelain plaque Chinese"
   },
   {
@@ -506,10 +506,10 @@ window.EXTRA_PORCELAIN = [
       "加工薄壁和烧成收缩需要控制结构强度。"
     ],
     "modelBase": 3,
-    "image": "https://images.metmuseum.org/CRDImages/es/web-large/DP273790.jpg",
-    "refTitle": "Potpourri bowl with cover",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/205425",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "linglong openwork porcelain bowl"
   },
   {
@@ -525,10 +525,10 @@ window.EXTRA_PORCELAIN = [
       "光线透过薄胎时可见器壁厚度差异。"
     ],
     "modelBase": 3,
-    "image": "https://images.metmuseum.org/CRDImages/rl/web-large/1680-1.jpg",
-    "refTitle": "Bowl",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/460691",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "eggshell porcelain bowl"
   },
   {
@@ -563,10 +563,10 @@ window.EXTRA_PORCELAIN = [
       "香薰的内外层结构兼具容纳香料和散香功能。"
     ],
     "modelBase": 3,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/93_3_424.JPG",
-    "refTitle": "Censer",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/62836",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "reticulated porcelain censer"
   },
   {
@@ -583,9 +583,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 5,
     "image": null,
-    "refTitle": "Shoulao",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "porcelain fruit sculpture Qing"
   },
   {
@@ -601,10 +601,10 @@ window.EXTRA_PORCELAIN = [
       "人物瓷塑既可供陈设，也常与宗教或文化题材相关。"
     ],
     "modelBase": 5,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP170200.jpg",
-    "refTitle": "Bodhidharma in meditation",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/42547",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Dehua porcelain figure"
   },
   {
@@ -620,10 +620,10 @@ window.EXTRA_PORCELAIN = [
       "鼻烟壶的尺寸、口盖和内壁结构服务于携带与取用。"
     ],
     "modelBase": 4,
-    "image": "https://images.metmuseum.org/CRDImages/as/web-large/DP294338.jpg",
-    "refTitle": "Snuff Bottle with Scene of a Lotus Pond",
-    "metUrl": "https://www.metmuseum.org/art/collection/search/41318",
-    "publicDomain": true,
+    "image": null,
+    "refTitle": null,
+    "metUrl": null,
+    "publicDomain": false,
     "searchTerm": "Qing porcelain enamel snuff bottle"
   },
   {
@@ -640,9 +640,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 4,
     "image": null,
-    "refTitle": "Tray with vase of flowers",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Qianlong hundred flowers vase"
   },
   {
@@ -659,9 +659,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 5,
     "image": null,
-    "refTitle": "Vase with Poems Composed by the Qianlong Emperor",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Qianlong revolving vase"
   },
   {
@@ -678,9 +678,9 @@ window.EXTRA_PORCELAIN = [
     ],
     "modelBase": 5,
     "image": null,
-    "refTitle": "Vase (cuvette à fleurs Courteille)",
+    "refTitle": null,
     "metUrl": null,
-    "publicDomain": true,
+    "publicDomain": false,
     "searchTerm": "Qianlong multi-glaze vase porcelain mother"
   }
 ];
