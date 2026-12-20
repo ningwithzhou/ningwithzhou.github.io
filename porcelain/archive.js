@@ -185,7 +185,7 @@
     hover=-1;mx=my=null;wake();
   }
   function canBrowse(){
-    return !cover.hidden&&!sheet.open&&current<0&&!entering&&$('craft-market').hidden&&$('workshop').hidden;
+    return !cover.hidden&&!sheet.open&&current<0&&!entering&&$('workshop').hidden;
   }
   document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||W<768||!canBrowse()||!e.target.closest('#archive,.reel-bar')){
@@ -253,7 +253,6 @@
     menu.setAttribute('aria-expanded',String(show));
   }
   menu.onclick=()=>toggleMenu(links.hidden);
-  $('reel-market').onclick=()=>$('market-open').click();
   document.addEventListener('click',e=>{
     if(!menu.contains(e.target)&&!e.target.closest('.reel-picker'))toggleMenu(false);
     if(!canBrowse())stopCursor();
