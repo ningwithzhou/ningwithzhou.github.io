@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f3ed" />
+    <meta name="theme-color" content="#ece8e0" />
   <link rel="icon" href="data:,"><title>中国瓷色 · 42 件瓷器图鉴</title>
+  <link rel="preload" as="image" href="assets/vhs-covers.webp?v=42">
+  <link rel="preload" as="image" href="assets/vhs-spines.webp?v=42">
   <style>
   #startup-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#171510;color:#f1e7d1;transition:opacity .35s ease,visibility .35s ease}
   #startup-loading[hidden]{display:none}
@@ -50,21 +52,10 @@
     .cover-heading p { margin:0; color:var(--muted); letter-spacing:.18em; line-height:1.8; }
     .cover-rule { display:flex; align-items:center; gap:18px; justify-content:center; margin-top:23px; color:#c6a46e; letter-spacing:.22em; font-size:12px; }
     .cover-rule::before,.cover-rule::after { content:""; width:54px; height:1px; background:#9a7748; }
-    .collection { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; align-items:end; }
-    .collection-item { min-width:0; border:1px solid transparent; background:transparent; color:var(--paper); padding:18px 8px 15px; cursor:pointer; transition:transform .25s,border-color .25s,background .25s; }
-    .collection-item:hover,.collection-item:focus-visible { transform:translateY(-8px); border-color:#9e7847; background:#ffffff08; outline:none; }
     .object { position:relative; display:flex; justify-content:center; align-items:flex-end; height:clamp(170px,23vw,245px); padding:0 0 14px; }
     .object::before { content:""; position:absolute; bottom:4px; width:82%; height:21px; background:radial-gradient(ellipse,#0d0705a3,transparent 70%); }
     .object img { position:relative; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(5px 8px 9px #0d060538); }
-    .collection-item:nth-child(5) img { width:90%; }
-    .collection-item { width:100%; align-self:stretch; text-align:center; }
-    .collection-sub { line-height:1.55; text-wrap:balance; }
-    .collection { align-items:stretch; }
-    .collection-item { display:flex; flex-direction:column; align-items:stretch; }
     /* gallery */
-    .collection-name { display:block; margin-top:12px; font-size:20px; letter-spacing:.14em; }
-    .collection-sub { display:block; color:#b9a47e; font-size:12px; letter-spacing:.1em; margin-top:7px; }
-    .cover-enter { text-align:center; color:#c3ae84; letter-spacing:.18em; font-size:13px; margin-top:36px; }
     .detail { display:none; animation:arrive .55s ease both; }
     .detail.is-visible { display:block; }
     .back-button { border:1px solid #8b6a40; color:#e2cfaa; background:#ffffff05; padding:10px 15px; cursor:pointer; letter-spacing:.08em; }
@@ -73,48 +64,15 @@
     h1 { margin:54px 0 10px; font-weight:400; font-size:clamp(34px,6vw,64px); letter-spacing:.13em; }
     .subtitle { color:#d9c59d; letter-spacing:.19em; font-size:clamp(15px,2vw,21px); }
     .hero-label { color:#d4b16f; letter-spacing:.2em; font-size:13px; }
-    .collection { position:relative; isolation:isolate; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; align-items:center; }
-    .collection-item { position:relative; z-index:1; width:calc(100% + 28px); margin-left:-14px; padding:13px 5px 15px; display:flex; flex-direction:column; align-items:center; text-align:center; }
-    .collection-item:first-child { margin-left:0; width:calc(100% + 14px); }
-    .collection-item:last-child { width:calc(100% + 14px); }
-    .collection-item:nth-child(odd) { transform:translateY(-12px); }
-    .collection-item:nth-child(even) { transform:translateY(9px); }
-    .collection-item:hover,.collection-item:focus-visible { z-index:5; transform:translateY(-15px) scale(1.035); border-color:#9e7847; background:#ffffff08; outline:none; }
-    .collection-item:nth-child(even):hover,.collection-item:nth-child(even):focus-visible { transform:translateY(3px) scale(1.035); }
-    .pattern-orbit { position:relative; display:block; width:clamp(122px,17vw,188px); aspect-ratio:1; flex:none; border-radius:50%; background:radial-gradient(circle,#2b2118 0 52%,#b9955f 53% 54%,#483522 56% 58%,transparent 59%); filter:drop-shadow(0 13px 18px #08050388); transition:transform .3s ease,filter .3s ease; }
-    .pattern-orbit-center { position:absolute; left:50%; top:50%; width:46%; aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid #c6a46e99; border-radius:50%; display:grid; place-items:center; color:#d8c49a; background:radial-gradient(circle,#33261b 0,#201810 75%); font-size:14px; letter-spacing:.12em; }
-    .pattern-orbit-texture { position:absolute; inset:0; border-radius:50%; background-size:cover; background-position:center; mask-image:radial-gradient(circle,transparent 0 53%,#000 57% 94%,transparent 98%); -webkit-mask-image:radial-gradient(circle,transparent 0 53%,#000 57% 94%,transparent 98%); animation:pattern-turn var(--spin-duration,55s) linear infinite; }
     @keyframes pattern-turn { to { transform:rotate(360deg); } }
-    .pattern-orbit-center svg { width:62%; height:62%; overflow:visible; fill:#bd6a45; stroke:#d4b16f; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-    .pattern-orbit-center::after { content:attr(data-title); position:absolute; inset:0; display:grid; place-items:center; padding:3px; border-radius:50%; color:#f1dfbd; background:#241a14ed; opacity:0; font-size:12px; transition:opacity .2s; }
-    .collection-item:hover .pattern-orbit-center::after,.collection-item:focus-visible .pattern-orbit-center::after { opacity:1; }
-    .collection-item:hover .pattern-orbit-texture,.collection-item:focus-visible .pattern-orbit-texture { animation-play-state:paused; }
-    .collection-item:hover .pattern-orbit,.collection-item:focus-visible .pattern-orbit { transform:scale(1.04); filter:drop-shadow(0 15px 22px #080503aa); }
-    .pattern-orbit[data-kind="celadon"] .pattern-orbit-texture { filter:hue-rotate(74deg) saturate(.48) brightness(.86); }
-    .pattern-orbit[data-kind="white"] .pattern-orbit-texture { filter:grayscale(.18) brightness(1.12); }
-    .pattern-orbit[data-kind="underglaze-red"] .pattern-orbit-texture { filter:hue-rotate(145deg) saturate(.7) brightness(.9); }
-    .pattern-orbit[data-kind="doucai"] .pattern-orbit-texture { filter:hue-rotate(290deg) saturate(1.2); }
-    .pattern-orbit[data-kind="wucai"] .pattern-orbit-texture { filter:hue-rotate(315deg) saturate(1.35) contrast(1.08); }
-    .collection-name { margin-top:10px; font-size:19px; white-space:nowrap; }
-    .collection-sub { margin-top:4px; font-size:11px; letter-spacing:.07em; white-space:nowrap; }
     .footer-note { color:#b9a47e; text-align:center; font-size:13px; line-height:1.8; margin:22px auto 0; max-width:760px; }
     @media (max-width:700px) {
       .page { padding:19px 16px 30px; }
       .cover { padding-top:48px; min-height:calc(100vh - 60px); }
       .cover-heading { margin-bottom:28px; }
-      .collection { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 0; }
-      .collection-item,.collection-item:first-child,.collection-item:last-child { width:100%; margin-left:0; }
-      .collection-item:nth-child(n) { transform:none; }
-      .collection-item:hover,.collection-item:focus-visible { transform:translateY(-6px) scale(1.02); }
-      .pattern-orbit { width:clamp(104px,27vw,150px); }
-      .collection-name { font-size:17px; }
-      .collection-item { padding:10px 5px 12px; }
       .object { height:clamp(132px,40vw,184px); padding-bottom:9px; }
-      .collection-sub { font-size:11px; letter-spacing:.02em; }
       .topbar { font-size:12px; }
       .controls button { min-height:42px; }
-      .cover-enter { margin-top:20px; }
-      .collection-name { font-size:17px; }
       h1 { margin-top:42px; }
 
     }
@@ -339,19 +297,6 @@
   .cover-rule::before { display:none; }
   .cover-rule::after { width:76px; background:#b5c8bf; }
   .cover-intro { margin:13px 0 0; color:#78857f; font:14px/1.8 Arial,"PingFang SC",sans-serif; letter-spacing:.02em; }
-  .collection { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:stretch; }
-  .collection-heading { margin:0 0 16px; }
-  .collection-heading h2 { margin:0 0 5px; color:#2d433c; font-size:22px; font-weight:400; letter-spacing:.08em; }
-  .collection-heading p { margin:0; color:#7d8983; font:13px/1.7 Arial,"PingFang SC",sans-serif; }
-  .collection-item,.collection-item:first-child,.collection-item:last-child { width:100%; min-height:220px; margin:0; padding:21px 18px; align-items:center; justify-content:center; border:1px solid #e0e5dc; background:#fffefa; box-shadow:0 7px 22px #33463c0a; transition:transform .22s,border-color .22s,box-shadow .22s; }
-  .collection-item:nth-child(n) { transform:none; }
-  .collection-item:hover,.collection-item:focus-visible { transform:translateY(-5px); border-color:#91b0a4; background:#fffefa; box-shadow:0 14px 28px #33463c16; }
-  .pattern-orbit { width:clamp(108px,12vw,148px); filter:drop-shadow(0 8px 12px #64786d22); background:radial-gradient(circle,#edf1e9 0 52%,#abc3b7 53% 54%,#dfe7dd 56% 58%,transparent 59%); }
-  .pattern-orbit-center { color:#4a7167; border-color:#9db9ad; background:radial-gradient(circle,#fffefa,#e4ede6); }
-  .pattern-orbit-center::after { color:#fffefa; background:#426e63ed; }
-  .collection-name { margin-top:13px; color:#34483f; font-size:18px; letter-spacing:.08em; }
-  .collection-sub { margin-top:6px; color:#8b6653; font:11px/1.5 Arial,"PingFang SC",sans-serif; letter-spacing:.03em; }
-  .cover-enter { margin-top:24px; color:#718179; font:12px Arial,"PingFang SC",sans-serif; letter-spacing:.04em; }
   body:not(:has(.workshop:not([hidden]))) .detail { color:#293630; }
   body:not(:has(.workshop:not([hidden]))) .detail .back-button { border-color:#b7c9bf; border-radius:3px; color:#426b60; background:#fffefa; font:13px Arial,"PingFang SC",sans-serif; }
   body:not(:has(.workshop:not([hidden]))) .detail .back-button:hover { background:#eaf1eb; }
@@ -417,12 +362,6 @@
     .cover-heading { margin-bottom:30px; }
     .cover-heading h1 { font-size:clamp(42px,12vw,60px); }
     .cover-heading p { font-size:14px; letter-spacing:.04em; }
-    .collection-heading { margin-bottom:12px; }
-    .collection { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .collection-item,.collection-item:first-child,.collection-item:last-child { min-height:190px; padding:16px 8px; }
-    .pattern-orbit { width:clamp(98px,29vw,135px); }
-    .collection-name { white-space:normal; font-size:16px; }
-    .collection-sub { white-space:normal; }
     .hero { margin-top:18px; }
   }
 
@@ -459,24 +398,6 @@
   .cover-art svg { display:block; width:min(100%,390px); height:auto; max-height:375px; }
   .cover-art-caption { width:100%; display:flex; justify-content:space-between; gap:15px; padding-top:13px; border-top:1px solid #cad9cc; color:#4d6f62; font:11px/1.6 Arial,"PingFang SC",sans-serif; letter-spacing:.08em; }
   .cover-art-caption span:last-child { color:#8b6653; text-align:right; }
-  .cover-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 48px; border:1px solid #cadbd0; border-top:0; background:#e3ece4; }
-  .cover-stat { display:flex; align-items:baseline; justify-content:center; gap:10px; min-height:83px; padding:16px 10px; color:#355b50; }
-  .cover-stat+.cover-stat { border-left:1px solid #cadbd0; }
-  .cover-stat strong { font-size:28px; font-weight:400; font-variant-numeric:lining-nums; }
-  .cover-stat span { color:#48685d; font:12px Arial,"PingFang SC",sans-serif; letter-spacing:.07em; }
-  .collection-heading { margin-bottom:17px; }
-  .collection-heading h2 { color:#294d43; font-size:24px; }
-  .collection-heading p { color:#526d63; }
-  #collection-title,#collection-filters { scroll-margin-top:20px; }
-  .collection-filters button:focus-visible { outline:2px solid #28594f; outline-offset:3px; }
-  .collection-filters { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 23px; }
-  .collection-filters button { padding:8px 13px; border:1px solid #cbd9ce; color:#526e62; background:#f8faf6; cursor:pointer; font:12px Arial,"PingFang SC",sans-serif; }
-  .collection-filters button[aria-pressed="true"] { border-color:#376b5e; color:white; background:#376b5e; }
-  .collection-item,.collection-item:first-child,.collection-item:last-child { border-color:#d8e2d9; background:#f8faf6; box-shadow:0 4px 16px #264d3b09; }
-  .pattern-orbit { background:radial-gradient(circle,#f8faf6 0 52%,#9dbdaf 53% 54%,#d6e3d8 56% 58%,transparent 59%); }
-  .pattern-orbit-center { color:#426c5c; border-color:#a6c0b0; background:radial-gradient(circle,#f8faf6,#e2ece3); }
-  .cover-enter { color:#71857a; }
-  body:not(:has(.workshop:not([hidden]))) .cover-enter { padding-top:17px; border-top:1px solid #d5e0d7; }
   @media(max-width:900px) {
     body:not(:has(.workshop:not([hidden]))) .page { padding-inline:25px; }
     .topbar-brand { min-width:0; }
@@ -511,13 +432,6 @@
     .cover-art { order:0; gap:10px; margin:14px 14px 0; padding:14px 15px 12px; }
     .cover-art svg { width:min(100%,242px); max-height:222px; }
     .cover-art-caption { padding-top:9px; font-size:9px; }
-    .cover-stats { margin-bottom:34px; }
-    .cover-stat { flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:68px; padding:9px 4px; }
-    .cover-stat strong { font-size:22px; }
-    .cover-stat span { font-size:10px; text-align:center; }
-    .collection-heading h2 { font-size:21px; }
-    .collection-filters { gap:6px; margin-block:14px 18px; }
-    .collection-filters button { padding:7px 9px; font-size:11px; }
   }
   @media(max-width:445px) {
     .topbar-brand-copy small { display:none; }
@@ -832,6 +746,7 @@
 
     .history-reference{margin:14px 0 2px;padding-top:12px;border-top:1px solid #9a774844}.history-reference img{display:block;width:min(100%,360px);max-height:280px;object-fit:contain;background:#251b13;margin:0 auto}.history-reference figcaption{font-size:12px;line-height:1.65;color:#c3ae84;margin-top:8px}
 </style>
+<link rel="stylesheet" href="archive.css?v=42">
 <script>
 (()=>{
  let done=false;
@@ -850,83 +765,40 @@
     <div class="loading-card"><span class="seal">瓷</span><h2>瓷色正在展开</h2><progress aria-label="页面载入中"></progress><p>正在加载，请耐心等待。<br>网络较慢时，图片与器物模型可能需要更多时间。</p><button type="button" onclick="location.reload()">重新加载</button></div>
   </div>
   <main class="page">
-    <header class="topbar"><div class="topbar-brand"><span class="seal">瓷</span><span class="topbar-brand-copy"><strong>中国瓷色</strong><small>器物图鉴 · 窑火与风雅</small></span></div><nav class="landing-nav" aria-label="首页导航"><a href="#collection-title">器物图鉴</a><a href="#collection-filters">按类别浏览</a><a href="./sources.html">资料来源</a></nav><button class="workshop-open shop-launch" id="market-open" type="button">文创馆</button><button class="workshop-open" id="workshop-open" type="button">自制瓷器　↗</button></header>
-    <section class="cover" id="cover" aria-label="瓷器封面展厅">
-      <div class="cover-hero">
-        <div class="cover-heading"><h1>中国瓷色</h1><p>一抹青白，千年窑火</p><div class="cover-rule">看釉色，识器形</div><p class="cover-intro">循着器形、釉色与纹样，走近一件件瓷器。旋转细看，也可以亲手设计一件自己的作品。</p><div class="cover-actions"><a class="cover-primary" href="#collection-title">浏览器物图鉴 <span aria-hidden="true">↓</span></a><button class="cover-secondary" id="cover-workshop" type="button">亲手设计瓷器 <span aria-hidden="true">↗</span></button></div></div>
-        <figure class="cover-art" aria-label="青花瓷瓶插画">
-          <svg viewBox="0 0 380 380" role="img" aria-labelledby="cover-vase-title cover-vase-desc">
-            <title id="cover-vase-title">青花缠枝莲纹瓶</title><desc id="cover-vase-desc">青白瓶身上绘有缠枝莲，肩部与近足处饰莲瓣纹</desc>
-            <defs>
-              <path id="vase-body" d="M146 46 Q190 53 234 46 L225 93 Q224 112 241 126 C268 147 298 155 300 196 C302 251 268 295 240 320 Q231 327 230 338 Q190 345 150 338 Q149 327 140 320 C112 295 78 251 80 196 C82 155 112 147 139 126 Q156 112 155 93Z"/>
-              <clipPath id="vase-surface"><use href="#vase-body"/></clipPath>
-              <linearGradient id="porcelain-glaze">
-                <stop stop-color="#87a8a9"/><stop offset=".07" stop-color="#c0d5d2"/><stop offset=".24" stop-color="#edf4ee"/><stop offset=".37" stop-color="#fffef4"/><stop offset=".65" stop-color="#dce8e1"/><stop offset=".9" stop-color="#9ab8b8"/><stop offset="1" stop-color="#769697"/>
-              </linearGradient>
-              <linearGradient id="vase-shade" x1="0" y1="0" x2="0" y2="1">
-                <stop stop-color="#153a4f" stop-opacity=".23"/><stop offset=".23" stop-color="#fff" stop-opacity=".1"/><stop offset=".4" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#123858" stop-opacity=".36"/>
-              </linearGradient>
-              <radialGradient id="vase-shadow"><stop stop-color="#1f5954" stop-opacity=".4"/><stop offset="1" stop-color="#1f5954" stop-opacity="0"/></radialGradient>
-              <g id="lotus-petal" stroke-width="1.6">
-                <path d="M0 -4 Q-22 -21 -6 -33 Q-1 -36 0 -42 Q2 -36 6 -33 Q22 -21 0 -4" fill="#f1f6ec"/>
-                <path d="M0 -7 Q-13 -23 -3 -31 L0 -34 L3 -31 Q13 -23 0 -7" fill="currentColor" opacity=".77"/>
-                <path d="M0 -8 Q-3 -20 0 -28 Q3 -20 0 -8" stroke="none" fill="#e1ede9"/>
-              </g>
-              <g id="lotus-bloom">
-                <use href="#lotus-petal" transform="rotate(0)"/>
-                <use href="#lotus-petal" transform="rotate(45)"/>
-                <use href="#lotus-petal" transform="rotate(90)"/>
-                <use href="#lotus-petal" transform="rotate(135)"/>
-                <use href="#lotus-petal" transform="rotate(180)"/>
-                <use href="#lotus-petal" transform="rotate(225)"/>
-                <use href="#lotus-petal" transform="rotate(270)"/>
-                <use href="#lotus-petal" transform="rotate(315)"/>
-                <circle r="12" fill="#e5f0e7" stroke-width="2"/><circle r="8" stroke-dasharray="2 2" stroke-width="4"/><circle r="4" fill="currentColor"/>
-              </g>
-              <g id="lotus-scroll" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M-114 194 C-82 156 -40 174 -49 204 C-55 220 -76 208 -68 198 Q-64 193 -60 200 M-109 231 C-76 282 -29 239 -55 223 C-68 215 -79 230 -68 235 Q-62 237 -63 231 M-81 251 C-59 286 -16 280 -7 254 M-53 180 Q-20 185 -12 160" stroke-width="2.4"/>
-                <path fill="currentColor" d="M-93 181 Q-89 157 -67 161 Q-75 169 -69 170 Q-91 171 -93 181 M-92 185 Q-94 216 -78 220 Q-83 212 -78 210 Q-92 196 -80 183 M-51 189 Q-36 194 -32 175 Q-30 196 -49 200 M-48 235 Q-47 261 -26 251 Q-42 248 -42 229 M-80 250 Q-84 267 -63 270 Q-76 264 -67 262 M-58 270 Q-48 282 -35 277 Q-44 274 -42 268 M-19 169 Q-43 166 -43 157 Q-15 153 -19 169"/>
-                <path d="M-96 199 Q-113 221 -96 236 Q-104 213 -96 199 M-50 215 Q-40 205 -38 215 Q-44 225 -50 215" fill="currentColor"/>
-              </g>
-              <g id="vase-lappet"><path d="M-10 0 L-9 13 Q-8 17 0 23 Q8 17 9 13 L10 0Z" stroke-width="1.5"/><path d="M-5 3 Q-6 14 0 18 Q6 14 5 3 L0 12Z" fill="currentColor"/></g>
-            </defs>
-            <ellipse cx="190" cy="350" rx="112" ry="12" fill="url(#vase-shadow)"/>
-            <path d="M151 336 L149 348 Q190 355 231 348 L229 336Z" fill="url(#porcelain-glaze)" stroke="#789694"/>
-            <use href="#vase-body" fill="url(#porcelain-glaze)" stroke="#829e9c" stroke-width="1.2"/>
-            <g clip-path="url(#vase-surface)" color="#174776" stroke="currentColor" fill="none" style="mix-blend-mode:multiply">
-              <path d="M142 53 Q190 60 238 53 M150 106 Q190 114 230 106 M115 136 Q190 149 265 136 M80 148 Q190 167 300 148 M80 271 Q190 298 300 271 M133 328 Q190 339 247 328" stroke-width="3.6"/>
-              <path d="M142 58 Q190 65 238 58 M150 101 Q190 109 230 101 M120 131 Q190 143 260 131 M80 153 Q190 172 300 153 M80 266 Q190 293 300 266 M130 323 Q190 335 250 323" stroke-width="1.6"/>
-              <path d="M107 144 Q190 158 273 144 M150 114 Q190 121 230 114" stroke-width="5" stroke-dasharray="2 3"/>
-              <use href="#vase-lappet" transform="translate(124 284.21) rotate(11.879999999999999) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(146 286.87) rotate(7.92) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(168 288.47) rotate(3.96) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(190 289.0) rotate(0.0) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(212 288.47) rotate(-3.96) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(234 286.87) rotate(-7.92) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(256 284.21) rotate(-11.879999999999999) scale(1 1.35)"/>
-              <use href="#vase-lappet" transform="translate(160 101) scale(.65 -1.55)"/>
-              <use href="#vase-lappet" transform="translate(175 101) scale(.65 -1.55)"/>
-              <use href="#vase-lappet" transform="translate(190 101) scale(.65 -1.55)"/>
-              <use href="#vase-lappet" transform="translate(205 101) scale(.65 -1.55)"/>
-              <use href="#vase-lappet" transform="translate(220 101) scale(.65 -1.55)"/>
-              <path d="M140 123 Q190 133 240 123" stroke-dasharray="3 6" stroke-width="4"/>
-              <use href="#lotus-scroll" transform="translate(190 0)"/><use href="#lotus-scroll" transform="translate(190 0) scale(-1 1)"/>
-              <use href="#lotus-bloom" transform="translate(190 221) scale(1.08)"/>
-              <use href="#lotus-bloom" transform="translate(81 212) scale(.39 .72)"/>
-              <use href="#lotus-bloom" transform="translate(299 212) scale(.39 .72)"/>
-            </g>
-            <use href="#vase-body" fill="url(#vase-shade)"/>
-            <ellipse cx="190" cy="46" rx="44" ry="5.5" fill="#dce8df" stroke="#527486"/>
-            <ellipse cx="190" cy="46" rx="39" ry="3.6" fill="#779498"/>
-            <path d="M150 344 Q190 351 230 344" stroke="#174776" stroke-width="2" fill="none"/>
-          </svg>
-          <figcaption class="cover-art-caption"><span>青花 · 缠枝莲纹</span><span>釉下彩绘</span></figcaption>
-        </figure>
+    <header class="reel-bar reel-label">
+      <a class="reel-brand" href="#archive">中国瓷色 <i></i> Porcelain Archive</a>
+      <nav aria-label="首页导航">
+        <label class="reel-picker">选卷　<span id="reel-number">06 / 42</span><select aria-label="按器物名称选卷"></select></label>
+        <button id="market-open" type="button">文创馆</button>
+        <button id="workshop-open" type="button">自制瓷器　↗</button>
+        <button id="reel-menu" type="button" aria-label="网站菜单" aria-expanded="false" aria-controls="reel-links"></button>
+      </nav>
+      <div id="reel-links" hidden>
+        <label class="reel-picker">选卷 · 42 件瓷器<select aria-label="按器物名称选卷"></select></label>
+        <button id="cover-workshop" type="button">自制瓷器</button>
+        <button id="reel-market" type="button">文创馆</button>
+        <a href="./sources.html">资料来源 ↗</a>
       </div>
-      <div class="cover-stats" aria-label="图鉴内容"><div class="cover-stat"><strong>42</strong><span>件器物</span></div><div class="cover-stat"><strong>6</strong><span>经典瓷器类别</span></div><div class="cover-stat"><strong>36</strong><span>件拓展藏品</span></div></div>
-      <div class="collection-heading"><h2 id="collection-title">器物图鉴</h2><p>从六类经典瓷器继续探索窑口、釉色、工艺与代表器物。</p></div>
-      <nav class="collection-filters" id="collection-filters" aria-label="筛选器物"><button type="button" data-gallery-filter="all" aria-pressed="true">全部 42 件</button><button type="button" data-gallery-filter="classics" aria-pressed="false">经典六类</button><button type="button" data-gallery-filter="kiln" aria-pressed="false">窑口与代表器物</button><button type="button" data-gallery-filter="glaze" aria-pressed="false">特别釉色</button><button type="button" data-gallery-filter="craft" aria-pressed="false">工艺与造型</button></nav><div class="collection" id="collection"></div>
-      <div class="cover-enter">点击器物可打开侧边栏或底部的互动知识介绍</div>
+    </header>
+    <section class="cover" id="cover" aria-label="瓷器封面展厅">
+      <div id="archive" role="region" aria-label="中国瓷色 · 42 件瓷器，左右拖动或按方向键切换，打开封面查看器物">
+        <div class="reel-type" aria-hidden="true">中国</div>
+        <div class="reel-type right" aria-hidden="true">瓷之美</div>
+        <div class="reel-floor"></div>
+        <div id="reel-shelf" aria-hidden="true"><div id="reel-stage"></div></div>
+        <button id="reel-play" type="button" aria-haspopup="dialog" aria-label="打开封面"></button>
+        <div class="reel-caption">
+          <button class="reel-arrow" type="button" aria-label="上一件"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
+          <h1 class="reel-mask"></h1>
+          <div class="reel-mask reel-label" aria-live="polite" aria-atomic="true"></div>
+          <i></i>
+          <div class="reel-mask reel-era"></div>
+          <button class="reel-arrow" type="button" aria-label="下一件"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
+        </div>
+        <div id="reel-time" role="slider" tabindex="0" aria-label="按卷号切换瓷器" aria-valuemin="1" aria-valuemax="42" title="点击或拖动，按卷号浏览"><i></i></div>
+        <footer class="reel-label"><span>© 中国瓷色 · Porcelain Archive</span><span>左右拖动 · 点击封面</span></footer>
+        <div id="reel-pointer" aria-hidden="true"><span>OPEN<br>展开</span></div>
+      </div>
     </section>
     <section class="detail" id="detail" aria-label="瓷器互动介绍">
     <header class="detail-header"><button type="button" class="back-button" id="back-button">× 关闭介绍</button></header>
@@ -1074,6 +946,31 @@
       <div class="poster-dialog-actions"><button type="button" id="poster-edit">继续编辑作品</button><button type="button" id="generate-poster">一键生成并下载</button></div>
     </dialog>
   </main>
+  <dialog id="reel-sheet" aria-labelledby="reel-title">
+    <header class="reel-label"><button type="button" id="reel-close">Close　/　关闭</button><span class="reel-brand">中国瓷色 <i></i> Porcelain Archive</span></header>
+    <article>
+      <div><div class="reel-label" id="reel-no"></div></div>
+      <div><h2 id="reel-title"></h2></div>
+      <div><div id="reel-meta"></div></div>
+      <div><p id="reel-story"></p></div>
+      <div><em id="reel-credit"></em></div>
+      <div><button class="reel-label" type="button" id="reel-view">互动细读　/　查看 3D 器物　↗</button></div>
+    </article>
+    <svg viewBox="0 0 474 900" aria-hidden="true">
+      <defs>
+        <clipPath id="reel-trim"><rect width="474" height="900"/></clipPath>
+        <filter id="reel-ink" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <mask id="reel-bleed" maskUnits="userSpaceOnUse" x="0" y="0" width="474" height="900">
+          <g fill="white" filter="url(#reel-ink)"></g>
+        </mask>
+      </defs>
+      <g clip-path="url(#reel-trim)" mask="url(#reel-bleed)"><image href="assets/vhs-covers.webp?v=42" width="2844" height="6300" preserveAspectRatio="none"/></g>
+    </svg>
+  </dialog>
+
 <section id="craft-market" hidden aria-label="文创馆">
  <div class="market-shell">
   <nav class="market-nav"><span class="market-brand">中国瓷色　/　文创馆</span><button class="market-btn" id="market-home">返回瓷器展厅</button><button class="market-btn market-cart" id="cart-open">购物袋<span class="market-count" id="cart-count">0</span></button></nav>
@@ -1158,7 +1055,6 @@
     });
     porcelain.push(...extraPorcelain);
     let selected = porcelain[0];
-    const collection = document.getElementById("collection");
     const cover = document.getElementById("cover");
     const detail = document.getElementById("detail");
     const canvas = document.getElementById("vessel-canvas");
@@ -1929,7 +1825,6 @@ function choosePorcelain(index) {
   entering=true;
   $('back-button').textContent=detailReturnToStudio?'← 返回工坊':'× 关闭介绍';
   selected=porcelain[index];
-  collection.querySelectorAll('.collection-item').forEach((item,i)=>item.setAttribute('aria-expanded',String(i===index)));
   updateGalleryPalette(selected.id);
   const p=models[index];
   const drawer = !detailReturnToStudio;
@@ -1947,37 +1842,13 @@ function choosePorcelain(index) {
     fallback.setAttribute('aria-label',p.title+keys);
     canvas.setAttribute('aria-label',p.title+keys+'，拖动或方向键旋转，加减键缩放，按空格暂停或继续');
     detail.classList.add('is-visible');
-    window.scrollTo(0,0);
+    if(!drawer) window.scrollTo(0,0);
     back.focus({preventScroll:true});
     entering=false;
     reset();
     loadModel(index);
   },motion.matches?0:340);
 }
-porcelain.forEach((p,i)=>{
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='collection-item';
-  button.setAttribute('aria-label','在侧边栏查看'+p.name+'的介绍');
-  button.setAttribute('aria-controls','detail');
-  button.setAttribute('aria-expanded','false');
-  const coverMotifs=['莲瓣纹','牡丹纹','缠枝莲','梅花纹','子母鸡','山水纹'];
-  button.innerHTML='<span class="pattern-orbit" aria-hidden="true"><span class="pattern-orbit-texture"></span><span class="pattern-orbit-center"></span></span><span class="collection-name">'+p.name+'</span><span class="collection-sub">'+(p.category||coverMotifs[i%coverMotifs.length])+' · 互动细读</span>';
-  const motifIndex=[4,1,0,3,1,2][i%6],orbit=button.querySelector('.pattern-orbit'),art=button.querySelector('.pattern-orbit-texture');
-  art.style.backgroundImage='url("'+(p.patternPreview||p.image||motifSources[motifIndex])+'")';
-  orbit.style.setProperty('--spin-duration',(48+i*7)+'s');
-  orbit.dataset.kind=p.id;
-  const center=button.querySelector('.pattern-orbit-center');center.dataset.title=p.name;
-  center.textContent='瓷';
-  button.dataset.title=p.name;button.dataset.galleryCategory=i<6?'classics':(['窑口','代表器物','外销瓷'].includes(p.category)?'kiln':p.category==='釉色'?'glaze':'craft');
-  button.addEventListener('click',()=>choosePorcelain(i));
-  collection.append(button);
-});
-document.querySelectorAll('[data-gallery-filter]').forEach(filter=>filter.addEventListener('click',()=>{
- const value=filter.dataset.galleryFilter;
- document.querySelectorAll('[data-gallery-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button===filter)));
- document.querySelectorAll('.collection-item').forEach(card=>{card.hidden=value!=='all'&&card.dataset.galleryCategory!==value});
-}));
 let comparisonMode=false;
 let detailReturnToStudio=false;
 back.addEventListener('click',()=>{
@@ -1997,11 +1868,9 @@ back.addEventListener('click',()=>{
   detail.hidden=true;
   detail.removeAttribute('data-drawer');
   detailBackdrop.hidden=true;
-  collection.children[index].setAttribute('aria-expanded','false');
   cover.hidden=false;
   cover.classList.remove('cover-exit');
-  collection.children[index].focus({preventScroll:true});
-  window.scrollTo(0,0);
+  $('reel-play').focus({preventScroll:true});
 });
 function clampTilt(value){pitch=Math.max(-.83,Math.min(1.15,value));interrupt();}
 function magnify(value){
@@ -2577,10 +2446,10 @@ function returnToPorcelainHall(){
  detailReturnToStudio=false;$('workshop-open').textContent='自制瓷器　↗';comparisonMode=false;if(comparisonActive)endComparison();document.body.classList.remove('comparison-mode');
  detail.classList.remove('is-visible');detail.hidden=true;$('design-comparison').hidden=true;$('design-comparison').replaceChildren();
  studioSection.hidden=true;$('recommendation-return').hidden=true;$('workshop-open').hidden=false;$('workshop-open').textContent='自制瓷器　↗';
- closeLesson(true);vesselPress=null;entering=false;generation++;current=-1;ready=false;pointers.clear();collection.hidden=false;
+ closeLesson(true);vesselPress=null;entering=false;generation++;current=-1;ready=false;pointers.clear();
  cancelAnimationFrame(animation);animation=0;cancelAnimationFrame(studioDraw);studioDraw=0;
   cover.classList.remove('cover-exit');cover.hidden=false;document.body.removeAttribute('data-porcelain');$('reading-points').hidden=true;
- window.scrollTo(0,0);$('cover-workshop').focus({preventScroll:true});
+ window.scrollTo(0,0);$('reel-play').focus({preventScroll:true});
 }
 function setStudioVisible(show,initial=false){
  studioSection.hidden=!show;
@@ -2588,7 +2457,7 @@ function setStudioVisible(show,initial=false){
  if(show){if(current>=0){generation++;ready=false;current=-1;closeLesson(true);detail.classList.remove('is-visible');pointers.clear()}
  $('design-comparison').hidden=true;
  setStudioStep(document.querySelector('[data-studio-tab].active')?.dataset.studioTab==='shape'?1:2);meshDirty=true;textureDirty=true;loadMotif(studioState.motif);cover.hidden=true;detail.hidden=true;cancelAnimationFrame(animation);animation=0;window.scrollTo(0,0);studioCanvas.style.visibility='visible';studioResize();updateStudio();$('workshop-back').focus({preventScroll:true})}
- else{detail.hidden=false;cover.hidden=current>=0;collection.hidden=false;if(!initial){window.scrollTo(0,0);$('workshop-open').focus({preventScroll:true});}cancelAnimationFrame(studioDraw);studioDraw=0;if(current>=0){resize();schedule()}}
+ else{detail.hidden=false;cover.hidden=current>=0;if(!initial){window.scrollTo(0,0);$('workshop-open').focus({preventScroll:true});}cancelAnimationFrame(studioDraw);studioDraw=0;if(current>=0){resize();schedule()}}
 }
 let activePosterItem=null;
 function editSavedArtwork(item){Object.assign(studioState,JSON.parse(JSON.stringify(item.state)),{finish:normalizeFinish(item.state.finish,studioForms[item.state.blank])});frontOfForm();loadImageLayers(studioState.images||(item.state.imageData?[{id:`legacy-${Date.now()}`,data:item.state.imageData,size:.5,shape:'original',opacity:.88,x:.5,y:.5}]:[]));$('handles-toggle').checked=!!studioState.handles;editSaved=item.id;$('artwork-name').value=item.name;renderSimilar();document.querySelectorAll('[data-shape]').forEach(r=>{r.value=studioState.shape[r.dataset.shape];$(`shape-${r.dataset.shape}-value`).textContent=Math.round(r.value*100)+'%'});setStudioVisible(true)}
@@ -2806,5 +2675,6 @@ setStudioVisible(false,true);
     }
     window.__ceramicLoading.hide();
   </script>
+  <script src="archive.js?v=42"></script>
 </body>
 </html>
