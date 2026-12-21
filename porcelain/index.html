@@ -637,6 +637,15 @@
 
   .comparison-board[hidden]{display:none}
   .comparison-board{margin:20px 0 34px}
+  .studio-followup{grid-column:1/-1;margin:4px 0 18px;padding:18px;border:1px solid var(--studio-line,#c9c2b5);border-radius:14px;background:var(--studio-paper,#f5f2eb)}
+  .studio-followup[hidden],.studio-followup .followup-view[hidden]{display:none}
+  .studio-followup h2{margin:0 0 7px;color:var(--studio-ink,#263a70);font-size:22px;font-weight:500}
+  .studio-followup p{color:var(--studio-muted,#77736b)}
+  .studio-followup .similar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+  .studio-followup .similar-card{display:flex;min-height:90px;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;text-align:left;color:var(--studio-copy,#393733);background:#fbf9f4;border:1px solid var(--studio-line,#c9c2b5);border-radius:9px;cursor:pointer;font:inherit}
+  .studio-followup .similar-card strong{color:var(--studio-ink,#263a70);font-weight:500}
+  .studio-followup .similar-card span{font-size:13px;color:var(--studio-muted,#77736b)}
+  .studio-followup .similar-card:hover,.studio-followup .similar-card:focus-visible{border-color:var(--studio-blue,#334a83)}
   .comparison-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
   .comparison-pane{min-width:0;border:1px solid #c9b48e;background:#f4ecdc;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #45341d12}
   .comparison-pane header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 18px;border-bottom:1px solid #c9b48e;color:#703c30}
@@ -1054,12 +1063,14 @@
           <button type="button" class="inspector-compare" id="finish-design-side">与标准器物比较　↗</button>
         </aside>
       </div>
+      <section class="studio-followup" id="studio-followup" hidden aria-live="polite">
+        <section class="followup-view" id="similar-panel" hidden aria-labelledby="similar-title">
+          <div class="similar-dialog-head"><div><span class="hero-label">器物推荐 · 知识小笺</span><h2 id="similar-title">猜你感兴趣的瓷器</h2><p>根据当前器形、釉色与纹样，为你推荐可继续了解的代表器物。</p></div></div>
+          <div class="similar-grid" id="similar-grid"></div>
+          <article class="similar-knowledge" id="similar-knowledge" hidden aria-live="polite"></article>
+        </section>
+      </section>
     </section>
-    <dialog class="similar-dialog" id="similar-dialog" aria-labelledby="similar-title">
-      <div class="similar-dialog-head"><div><span class="hero-label">器物推荐 · 知识小笺</span><h2 id="similar-title">猜你感兴趣的瓷器</h2><p>根据器型、釉色与纹样，为你的设计推荐可继续了解的代表器物。</p></div><button type="button" id="similar-close" aria-label="关闭">×</button></div>
-      <div class="similar-grid" id="similar-grid"></div>
-      <article class="similar-knowledge" id="similar-knowledge" hidden aria-live="polite"></article>
-    </dialog>
     <div class="recommendation-return" id="recommendation-return" hidden>
       <p>器物细读已完成，去展厅继续浏览 42 件器物。</p>
       <button type="button" id="recommendation-return-button">回到瓷器展厅</button>
@@ -2421,7 +2432,9 @@ function currentBlankImage(){
  try{
    const texture=document.createElement('canvas');texture.width=texture.height=512;
    const context=texture.getContext('2d');context.fillStyle='#f5f1e7';context.fillRect(0,0,512,512);
-   const image=galleryModels.preview(model,texture).toDataURL('image/png');
+   // Use the selected model's geometry with a neutral white glaze for every catalog form.
+   const whiteModel={...model,base:[237,234,221]};
+   const image=galleryModels.preview(whiteModel,texture);
    studioReferenceImages.set(studioState.referenceIndex,image);return image;
  }catch(error){return blankImage(studioState.blank)}
 }
@@ -2858,24 +2871,32 @@ function openSimilar(mode='view'){
  const glaze=studioState.glaze,form=studioState.blank===5?'罐':studioState.blank>=8&&studioState.blank!==10?'壶':studioState.blank===7?'碗':studioState.blank===6?'盘':'瓶';
  const traits=[{forms:['瓶'],glazes:['celadon','tianqing','moonwhite'],motifs:['lotus','petal']},{forms:['瓶','盘'],glazes:['ivory','moonwhite'],motifs:['peony','lotus']},{forms:['罐','壶'],glazes:['bluewhite','qinghua-black'],motifs:['lotus','scroll']},{forms:['瓶'],glazes:['underglaze','sacrificial-red','copper'],motifs:['plum','landscape']},{forms:['碗'],glazes:['yellow','ivory','bluewhite'],motifs:['plum','peony']},{forms:['瓶'],glazes:['yellow','tea-dust','sacrificial-red','copper'],motifs:['landscape','peony']}];
  const glazeGroup={celadon:0,tianqing:0,moonwhite:0,ivory:1,bluewhite:2,'qinghua-black':2,underglaze:3,'sacrificial-red':3,copper:3,yellow:5,'tea-dust':5},motifGroup={lotus:0,petal:0,peony:1,scroll:2,plum:4,landscape:5};
- const referenceIndex=traits.map((t,index)=>({index,score:(t.forms.includes(form)?12:-6)+(glazeGroup[glaze]===index?4:t.glazes.includes(glaze)?2:0)+(motifGroup[studioState.motif]===index?1.5:t.motifs.includes(studioState.motif)?.7:0)+(studioState.handles&&t.forms.includes('壶')?.5:0)})).sort((a,b)=>b.score-a.score)[0].index;
+ const recommendedIndex=traits.map((t,index)=>({index,score:(t.forms.includes(form)?12:-6)+(glazeGroup[glaze]===index?4:t.glazes.includes(glaze)?2:0)+(motifGroup[studioState.motif]===index?1.5:t.motifs.includes(studioState.motif)?.7:0)+(studioState.handles&&t.forms.includes('壶')?.5:0)})).sort((a,b)=>b.score-a.score)[0].index;
+ const referenceIndex=Number.isInteger(studioState.referenceIndex)?studioState.referenceIndex:recommendedIndex;
   const p=models[referenceIndex];
+  const followup=$('studio-followup'),similarPanel=$('similar-panel');
+  followup.hidden=false;
   if(mode==='view'){
-   detailReturnToStudio=true;
-   const dialog=$('similar-dialog');if(dialog.open)dialog.close();
-   $('recommendation-return').hidden=false;
-   setStudioVisible(false);
-   choosePorcelain(referenceIndex);
+   if(comparisonActive)endComparison();
+   comparisonBoard.hidden=true;
+   similarPanel.hidden=false;
+   renderSimilar();
+   $('similar-knowledge').hidden=true;
+   followup.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
    return;
   }
-  selected=porcelain[referenceIndex];setStudioVisible(false);comparisonMode=true;comparisonActive=true;comparisonPaused=motion.matches;$('comparison-auto').textContent=comparisonPaused?'开启联动自转':'暂停联动自转';$('comparison-auto').setAttribute('aria-pressed',String(!comparisonPaused));comparisonYaw=studioState.yaw;comparisonPitch=studioState.pitch;comparisonZoom=1;
- cover.hidden=true;detail.hidden=false;detail.classList.add('is-visible','comparison-active');document.body.classList.add('comparison-mode');
-  $('workshop-open').textContent='返回展厅　↗';$('back-button').textContent='← 返回工坊';const artworkName=$('artwork-name').value.trim()||`我的${studioNames[studioState.blank]}`;$('detail-heading').textContent=`与你的作品比较 · ${artworkName}`;$('context-label').textContent=p.era;
+  similarPanel.hidden=true;
+  if(comparisonActive)endComparison();
+  comparisonBoard.hidden=false;
+  followup.append(comparisonBoard);
+  comparisonActive=true;comparisonPaused=motion.matches;$('comparison-auto').textContent=comparisonPaused?'开启联动自转':'暂停联动自转';$('comparison-auto').setAttribute('aria-pressed',String(!comparisonPaused));comparisonYaw=studioState.yaw;comparisonPitch=studioState.pitch;comparisonZoom=1;
+  const artworkName=$('artwork-name').value.trim()||`我的${studioNames[studioState.blank]}`;
  $('comparison-reference-label').textContent=p.title+' · '+p.era;$('comparison-mine-label').textContent=studioNames[studioState.blank]+' · 当前设计';comparisonBoard.hidden=false;
  const studioStage=studioCanvas.parentElement,vesselStage=canvas.parentElement;comparisonLeftOrigin={parent:studioStage.parentElement,next:studioStage.nextSibling};comparisonRightOrigin={parent:vesselStage.parentElement,next:vesselStage.nextSibling};$('comparison-mine-slot').append(studioStage);$('comparison-reference-slot').append(vesselStage);
  comparisonMineReady=!!(studioRenderer&&studioReady);if(comparisonMineReady){const mineModel=shapedProfile();studioRenderer.setShape(mineModel);studioRenderer.setFinish(mineModel);studioRenderer.setTexture(mineModel,customTexture())}else{$('comparison-mine-label').textContent+=' · 暂无 3D 预览'}
- loadModel(referenceIndex);
- renderDifferencePanel(p,referenceIndex);comparisonPaused?drawComparison():scheduleComparison();window.scrollTo(0,0);$('back-button').focus({preventScroll:true});
+  loadModel(referenceIndex);
+  renderDifferencePanel(p,referenceIndex);comparisonPaused?drawComparison():scheduleComparison();
+  followup.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
 }
 $('finish-design').addEventListener('click',()=>openSimilar('view'));$('finish-design-side').addEventListener('click',()=>openSimilar('compare'));
  $('recommendation-return-button').addEventListener('click',returnToPorcelainHall);
