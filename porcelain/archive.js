@@ -59,6 +59,9 @@
     const el=document.createElement('div'), i=v;
     el.className='reel-tape';
     el.dataset.slot=v;
+    el.setAttribute('role','button');
+    el.tabIndex=0;
+    el.setAttribute('aria-label',`第 ${String(v+1).padStart(2,'0')} 卷，${reels[v].name}，按回车打开介绍`);
     el.innerHTML='<div class="reel-sp"></div><div class="reel-cv"></div>';
     const [sp,cv]=el.children;
     sp.style.backgroundPosition=i/(N-1)*100+'% 0';
@@ -90,7 +93,7 @@
     toggleMenu(false);
     play.focus({preventScroll:true});
   };
-  let s=5,target=s,active=-1,drag=null,wheelTimer,scrub=null;
+  let s=5,target=s,active=-1,drag=null,wheelTimer,scrub=null,pendingOpen=false;
   let H,ws,d,gap,U,XS,W,cy,frameId,last=0,hover=-1,rx=0,ry=0,mx,my,cx,cyPointer;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   function wake(){ if(!frameId) frameId=requestAnimationFrame(frame) }
@@ -122,12 +125,13 @@
       line.animate([{transform:'translateY('+(dir*105)+'%)'},{transform:'translateY(0)'}],opts);
     });
     play.setAttribute('aria-label','打开'+item.name+'封面');
+    root.querySelector('.reel-caption h1').setAttribute('aria-label',item.name+'，按回车打开介绍');
     ruler.setAttribute('aria-valuenow',i+1);
     ruler.setAttribute('aria-valuetext',item.era+' '+item.name);
     counter.textContent=footer.dataset.count=number(i)+' / '+N;
     for(const select of pickers)select.value=i;
     active=i;
-    window.dispatchEvent(new CustomEvent('porcelain-reel-change',{detail:{index:reels[i].index,item:reels[i]}}));
+    window.dispatchEvent(new CustomEvent('porcelain-reel-change',{detail:{index:reels[i].index,slot:i,item:reels[i]}}));
   }
   function frame(now){
     frameId=0;
@@ -146,6 +150,11 @@
     }
     const i=mod(Math.round(s),N);
     if(i!==active)caption(i,Math.sign(s-prev)||1);
+    if(pendingOpen&&!drag&&Math.abs(target-s)<.02){
+      pendingOpen=false;
+      open();
+      return;
+    }
     const delta=Math.abs(target-s);
       const onCover=hover===i&&delta<.3&&!drag;
     const dx=(mx??W/2)-W/2,dy=(my??cy)-cy;
@@ -164,6 +173,7 @@
       const scale=1-Math.abs(f)*.1+o*.045;
       t.el.style.transform='translate3d('+x+'px,'+y+'px,'+(o*8)+'px) rotateZ('+angle+'deg) scale('+scale+')';
       t.el.style.zIndex=String(1000-Math.round(abs*10));
+      t.el.setAttribute('aria-pressed',String(v===i));
       t.sp.style.setProperty('--shade','0');
       t.cv.style.setProperty('--shade',(1-o)*.38);
     });
@@ -182,7 +192,7 @@
     hover=-1;mx=my=null;wake();
   }
   function canBrowse(){
-    return !cover.hidden&&current<0&&!entering&&$('workshop').hidden;
+    return !cover.hidden&&current<0&&!entering&&($('workshop').hidden||root.dataset.selecting==='true');
   }
   document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||W<768||!canBrowse()||!e.target.closest('#archive,.reel-bar')){
@@ -205,6 +215,13 @@
   }
   function step(dir){jump(target+dir)}
   root.querySelectorAll('.reel-arrow').forEach((btn,j)=>btn.onclick=()=>step(j?1:-1));
+  root.querySelector('.reel-caption').addEventListener('click',e=>{
+    if(e.target.closest('.reel-arrow'))return;
+    open();
+  });
+  root.querySelector('.reel-caption h1').addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}
+  });
   function seek(i){jump(s+relative(i-s,N))}
   function slide(e){
     if(scrub!==e.pointerId)return;
@@ -233,11 +250,17 @@
   function release(e){
     if(drag?.id!==e.pointerId)return;
     const {moved,slot}=drag;drag=null;
-    if(moved||slot==null||e.type!=='pointerup'){jump(target);return}
+    if(moved||slot==null||e.type!=='pointerup'){pendingOpen=false;jump(target);return}
     const r=relative(Number(slot)-s,N);
-    if(Math.abs(r)<.5){jump(s);open()}else jump(s+r);
+    if(Math.abs(r)<.5){pendingOpen=false;jump(s);open()}
+    else {pendingOpen=true;jump(s+r)}
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])shelf.addEventListener(type,release);
+  shelf.addEventListener('keydown',e=>{
+    const card=e.target.closest('.reel-tape');
+    if(!card||!canBrowse())return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();const r=relative(Number(card.dataset.slot)-s,N);if(Math.abs(r)<.5)open();else{pendingOpen=true;jump(s+r)}}
+  });
   root.addEventListener('wheel',e=>{
     if(!canBrowse()||drag||e.ctrlKey||window.scrollY>3)return;
     e.preventDefault();
@@ -271,6 +294,16 @@
     jump(s);stopCursor();
     choosePorcelain(reels[active].index);
   }
+  window.porcelainArchiveFocus=index=>{
+    const slot=reels.findIndex(item=>item.index===index);
+    if(slot<0)return false;
+    pendingOpen=false;
+    jump(s+relative(slot-s,N));
+    root.dataset.selecting='true';
+    $('reel-make-label').textContent='请选择一件瓷器，再从介绍页带入制作区';
+    root.querySelector('.reel-caption h1').focus({preventScroll:true});
+    return true;
+  };
   play.onclick=open;
   new ResizeObserver(measure).observe(root);
   window.addEventListener('resize',measure);

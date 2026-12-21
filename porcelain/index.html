@@ -863,7 +863,7 @@
   .workshop :focus-visible,.similar-dialog :focus-visible,.poster-dialog :focus-visible,
   .recommendation-return button:focus-visible { outline:2px solid var(--studio-blue); outline-offset:2px; }
 </style>
-  <link rel="stylesheet" href="archive.css?v=46">
+  <link rel="stylesheet" href="archive.css?v=47">
 <script>
 (()=>{
  let done=false;
@@ -900,11 +900,11 @@
         <div class="reel-type" aria-hidden="true">中国</div>
         <div class="reel-type right" aria-hidden="true">瓷之美</div>
         <div class="reel-floor"></div>
-        <div id="reel-shelf" aria-hidden="true"><div id="reel-stage"></div></div>
+        <div id="reel-shelf"><div id="reel-stage"></div></div>
         <button id="reel-play" type="button" aria-haspopup="dialog" aria-label="打开封面"></button>
         <div class="reel-caption">
           <button class="reel-arrow" type="button" aria-label="上一件"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
-          <h1 class="reel-mask"></h1>
+          <h1 class="reel-mask" tabindex="0" aria-label="当前瓷器，按回车打开介绍"></h1>
           <div class="reel-mask reel-label" aria-live="polite" aria-atomic="true"></div>
           <i></i>
           <div class="reel-mask reel-era"></div>
@@ -973,7 +973,7 @@
     <div class="detail-workshop-action"><button class="detail-workshop-button" id="detail-workshop-open" type="button">进入瓷器制作 <span aria-hidden="true">↗</span></button></div>
     </section>
     <section class="workshop" id="workshop" hidden aria-labelledby="workshop-title">
-      <div class="studio-inspiration" id="studio-inspiration" hidden><span>当前灵感</span><strong id="studio-inspiration-title"></strong><small id="studio-inspiration-era"></small><button type="button" id="inspiration-change">更换灵感 ↑</button></div>
+      <div class="studio-inspiration" id="studio-inspiration" hidden><span>当前灵感</span><strong id="studio-inspiration-title"></strong><small id="studio-inspiration-era"></small><button type="button" id="inspiration-change">重新选择灵感 ↑</button></div>
       <header class="studio-topbar">
         <div class="studio-brand"><span class="brand-mark">瓷</span><span>入器作 <small>PORCELAIN STUDIO</small></span></div>
         <nav class="studio-steps" aria-label="创作流程">
@@ -1726,6 +1726,9 @@ let renderer, ready=false, current=-1, generation=0, animation=0, lastTime=0, re
 textures.push(...extraPorcelain.map(item=>item.texture));
 models.push(...extraPorcelain.map(item=>item.model));
 covers.push(...extraPorcelain.map(item=>item.patternPreview));
+function getPorcelainModel(index){
+  return models[index]||porcelain[index]?.model||null;
+}
 let yaw=0, pitch=0, zoom=1, paused=motion.matches, entering=false, inView=true, vesselPress=null, vesselDragged=false;
 let activeSection=null,centerX=0,centerY=0,transitionView=null,beforeLesson=false;
 const lesson=$('section-content'),overview=$('overview');
@@ -1845,7 +1848,7 @@ function interrupt() {resume=performance.now()+1200;schedule();}
 function reset() {
   if(current<0)return;
   closeLesson(true);
-  yaw=0;pitch=models[current].pitch;zoom=1;
+  yaw=0;pitch=getPorcelainModel(current)?.pitch||0;zoom=1;
   interrupt();
 }
 function label() {
@@ -1859,11 +1862,11 @@ function loadModel(index) {
   activeReference=index;
   $('gallery-retry').hidden=true;
   $('light-select').disabled=true;
-  const token=++generation, model=models[index];
+  const token=++generation, model=getPorcelainModel(index);
   ready=false;
   $('reading-points').hidden=false;
-  fallback.src=covers[index];
-  fallback.alt=model.title;
+  fallback.src=covers[index]||covers[0];
+  fallback.alt=model?.title||porcelain[index]?.name||'瓷器静态预览';
   fallback.hidden=false;
   canvas.style.visibility='hidden';
   controls.hidden=true;
@@ -1871,11 +1874,13 @@ function loadModel(index) {
   const timeout=setTimeout(staticView,12000);
   function staticView() {
     if(token!==generation)return;
+    clearTimeout(timeout);
     ready=false;
     $('gallery-retry').hidden=false;
     instruction.textContent='3D 暂不可用，已切换静态预览。请检查 WebGL 支持或重试。';
-    if(comparisonActive)$('comparison-reference-label').textContent=models[activeReference].title+' · 静态预览';
+    if(comparisonActive)$('comparison-reference-label').textContent=(getPorcelainModel(activeReference)?.title||porcelain[activeReference]?.name||'瓷器')+' · 静态预览';
   }
+  if(!model){staticView();return}
   const img=new Image();
   img.onerror=staticView;
   img.onload=()=>{
@@ -1908,11 +1913,12 @@ function loadModel(index) {
 }
 function choosePorcelain(index) {
   if(entering||current>=0)return;
+  document.getElementById('archive').removeAttribute('data-selecting');
   entering=true;
   $('back-button').textContent=detailReturnToStudio?'← 返回工坊':'× 关闭介绍';
   selected=porcelain[index];
   updateGalleryPalette(selected.id);
-  const p=models[index];
+  const p=getPorcelainModel(index)||{title:selected.name,era:selected.category||'瓷器资料',caption:selected.intro||selected.tagline||''};
   const drawer = !detailReturnToStudio;
   detail.dataset.drawer = String(drawer);
   detailBackdrop.hidden = !drawer;
@@ -2036,7 +2042,7 @@ canvas.addEventListener('webglcontextlost',e=>{
     canvas.style.visibility='hidden';
     $('gallery-retry').hidden=false;
     instruction.textContent='3D 暂不可用，已切换静态预览。请检查 WebGL 支持或重试。';
-    if(comparisonActive)$('comparison-reference-label').textContent=models[activeReference].title+' · 静态预览';
+    if(comparisonActive)$('comparison-reference-label').textContent=(getPorcelainModel(activeReference)?.title||porcelain[activeReference]?.name||'瓷器')+' · 静态预览';
   }
 });
 canvas.addEventListener('webglcontextrestored',()=>{if(current>=0||comparisonActive)loadModel(activeReference);});
@@ -2625,8 +2631,9 @@ function studioDesignSignature(){
  return JSON.stringify({blank:studioState.blank,shape:studioState.shape,glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images,handles:studioState.handles,finish:studioState.finish});
 }
 function presetForPorcelain(index){
- const item=porcelain[index],model=models[index];
- if(!item||!model)return null;
+ const item=porcelain[index];
+ if(!item)return null;
+ const model=getPorcelainModel(index)||{title:item.name,era:item.category||'瓷器资料',caption:item.intro||item.tagline||'',base:null};
  const text=`${item.name||''} ${model.title||''} ${model.caption||''}`;
  let blank=0;
  if(/八方|四系/.test(text))blank=10;
@@ -2676,12 +2683,15 @@ function applyPorcelainInspiration(index){
  setStudioVisible(true);studioLastAppliedSignature=studioDesignSignature();
 }
 window.addEventListener('porcelain-reel-change',event=>{
- const {index,item}=event.detail||{};if(!Number.isInteger(index)||!item)return;
+ const {index,slot,item}=event.detail||{};if(!Number.isInteger(index)||!item)return;
  currentInspirationIndex=index;
- $('reel-make-label').textContent=`第 ${String(item.index+1).padStart(2,'0')} 卷 · ${item.name}`;
+ $('reel-make-label').textContent=$('archive').dataset.selecting==='true'?'请选择一件瓷器，再从介绍页带入制作区':`第 ${String((slot??0)+1).padStart(2,'0')} 卷 · ${item.name}`;
 });
 $('reel-make').addEventListener('click',()=>applyPorcelainInspiration(currentInspirationIndex));
-$('inspiration-change').addEventListener('click',()=>{window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});$('reel-make').focus({preventScroll:true})});
+$('inspiration-change').addEventListener('click',()=>{
+ window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
+ if(!window.porcelainArchiveFocus?.(currentInspirationIndex))$('reel-make').focus({preventScroll:true});
+});
 function setStudioVisible(show,initial=false){
  studioSection.hidden=!show;
  $('workshop-open').hidden=false;
@@ -2851,6 +2861,6 @@ setStudioVisible(false,true);
     }
     window.__ceramicLoading.hide();
   </script>
-  <script src="archive.js?v=46"></script>
+  <script src="archive.js?v=47"></script>
 </body>
 </html>

@@ -72,7 +72,7 @@ body:not(:has(.workshop:not([hidden]))) { background:var(--reel-paper) }
 #reel-play::before { content:""; border:6px solid transparent; border-left:10px solid currentColor; margin-right:-9px }
 .reel-caption {
   position:absolute; top:39%; left:50%; transform:translate(-50%,-50%);
-  display:grid; justify-items:center; text-align:center; gap:min(1.25svh,10px); z-index:12; pointer-events:none;
+  display:grid; justify-items:center; text-align:center; gap:min(1.25svh,10px); z-index:12; pointer-events:auto;
 }
 .reel-mask { overflow:hidden; position:relative; width:min(80vw,640px); margin:0; white-space:nowrap }
 .reel-mask span { position:absolute; inset:0; display:block }
@@ -146,7 +146,6 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
   .reel-arrow:last-child { left:77% }
 }
 @media(max-width:767px) {
-  .reel-caption { pointer-events:none }
   .reel-arrow { pointer-events:auto }
 }
 .page:has(#cover[hidden]) > .reel-bar { display:none }
