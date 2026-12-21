@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ece8e0" />
   <link rel="icon" href="data:,"><title>中国瓷色 · 42 件瓷器图鉴</title>
-  <link rel="preload" as="image" href="assets/vhs-covers.webp?v=42">
+  <link rel="preload" as="image" href="assets/vhs-covers-clean.jpg?v=44">
   <link rel="preload" as="image" href="assets/vhs-spines.webp?v=42">
   <style>
   #startup-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#171510;color:#f1e7d1;transition:opacity .35s ease,visibility .35s ease}
@@ -687,11 +687,16 @@
   .detail[data-drawer="true"] .reading,.detail[data-drawer="true"] .exhibit { width:100%; }
   .detail[data-drawer="true"] .vessel-stage { height:clamp(245px,35svh,380px); }
   .detail[data-drawer="true"] .history-fact { grid-template-columns:4.5em 1fr; font-size:14px; }
+  .detail-workshop-action { position:sticky; bottom:-34px; z-index:4; margin:20px calc(clamp(20px,3vw,34px)*-1) -34px; padding:14px clamp(20px,3vw,34px) max(18px,env(safe-area-inset-bottom)); background:linear-gradient(180deg,#f5f3edeb,#f5f3ed 28%); }
+  .detail-workshop-button { display:flex; width:100%; min-height:48px; align-items:center; justify-content:center; gap:10px; border:1px solid #28594f; border-radius:3px; background:#28594f; color:#fffefa; font:500 15px/1.3 Arial,"PingFang SC",sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:0 4px 12px #1d453522; }
+  .detail-workshop-button:hover { background:#345e55; border-color:#345e55; }
+  .detail-workshop-button:focus-visible { outline:2px solid #47756b; outline-offset:3px; }
   .detail-backdrop { position:fixed; inset:0; z-index:1000; display:block; width:100%; height:100%; padding:0; border:0; background:#17231f66; cursor:pointer; }
   .detail-backdrop[hidden] { display:none; }
   @media(max-width:700px) {
     .detail[data-drawer="true"] { inset:auto 0 0; width:100%; height:min(88svh,820px); padding:14px 16px max(22px,env(safe-area-inset-bottom)); border-radius:16px 16px 0 0; box-shadow:0 -14px 44px #1e302b30; }
     .detail[data-drawer="true"] .detail-header { top:-14px; margin:-14px -16px 0; padding:10px 16px 7px; }
+    .detail-workshop-action { bottom:calc(-1 * max(22px,env(safe-area-inset-bottom))); margin:18px -16px calc(-1 * max(22px,env(safe-area-inset-bottom))); padding:12px 16px max(14px,env(safe-area-inset-bottom)); }
     .detail[data-drawer="true"] .back-button { min-height:40px; }
     .detail[data-drawer="true"] #detail-heading { margin:12px 0 4px; font-size:27px; }
     .detail[data-drawer="true"] .subtitle { font-size:14px; }
@@ -702,7 +707,7 @@
 
     .history-reference{margin:14px 0 2px;padding-top:12px;border-top:1px solid #9a774844}.history-reference img{display:block;width:min(100%,360px);max-height:280px;object-fit:contain;background:#251b13;margin:0 auto}.history-reference figcaption{font-size:12px;line-height:1.65;color:#c3ae84;margin-top:8px}
 </style>
-<link rel="stylesheet" href="archive.css?v=42">
+  <link rel="stylesheet" href="archive.css?v=45">
 <script>
 (()=>{
  let done=false;
@@ -750,6 +755,7 @@
           <button class="reel-arrow" type="button" aria-label="下一件"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
         </div>
         <div id="reel-time" role="slider" tabindex="0" aria-label="按卷号切换瓷器" aria-valuemin="1" aria-valuemax="42" title="点击或拖动，按卷号浏览"><i></i></div>
+        <p class="reel-time-help">时间轴数字对应卡牌编号　·　拖动圆点可快速切换</p>
         <footer class="reel-label"><span>© 中国瓷色 · Porcelain Archive</span><span>左右拖动 · 点击封面</span></footer>
         <div id="reel-pointer" aria-hidden="true"><span>OPEN<br>展开</span></div>
       </div>
@@ -807,6 +813,7 @@
       </div>
     </section>
     <p class="footer-note"><a href="./sources.html">资料来源与代码 ↗</a>　新增器物的三维外形为类别示意，不能视作馆藏实物扫描。参考图与条目所述器物不一定为同一件。各件按画面大小展示，比例与实物尺寸有别。</p>
+    <div class="detail-workshop-action"><button class="detail-workshop-button" id="detail-workshop-open" type="button">进入瓷器制作 <span aria-hidden="true">↗</span></button></div>
     </section>
     <section class="workshop" id="workshop" hidden aria-labelledby="workshop-title">
       <header class="studio-topbar">
@@ -906,33 +913,6 @@
       <div class="poster-dialog-actions"><button type="button" id="poster-edit">继续编辑作品</button><button type="button" id="generate-poster">一键生成并下载</button></div>
     </dialog>
   </main>
-  <dialog id="reel-sheet" aria-labelledby="reel-title">
-    <header class="reel-label"><button type="button" id="reel-close">Close　/　关闭</button><span class="reel-brand">中国瓷色 <i></i> Porcelain Archive</span></header>
-    <article>
-      <div><div class="reel-label" id="reel-no"></div></div>
-      <div><h2 id="reel-title"></h2></div>
-      <div><div id="reel-meta"></div></div>
-      <div><p id="reel-story"></p></div>
-      <div><em id="reel-credit"></em></div>
-      <div><button class="reel-label" type="button" id="reel-view">互动细读　/　查看 3D 器物　↗</button></div>
-    </article>
-    <svg viewBox="0 0 474 900" aria-hidden="true">
-      <defs>
-        <clipPath id="reel-trim"><rect width="474" height="900"/></clipPath>
-        <filter id="reel-ink" x="-30%" y="-30%" width="160%" height="160%">
-          <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-        <mask id="reel-bleed" maskUnits="userSpaceOnUse" x="0" y="0" width="474" height="900">
-          <g fill="white" filter="url(#reel-ink)"></g>
-        </mask>
-      </defs>
-      <g clip-path="url(#reel-trim)" mask="url(#reel-bleed)"><image href="assets/vhs-covers.webp?v=42" width="2844" height="6300" preserveAspectRatio="none"/></g>
-    </svg>
-  </dialog>
-
-
-
   <script src="extended-catalog.js"></script>
   <script src="extended-details.js?v=20261219"></script>
   <script src="gallery-models.js?v=20261219"></script>
@@ -2472,7 +2452,7 @@ function returnToPorcelainHall(){
 function setStudioVisible(show,initial=false){
  studioSection.hidden=!show;
  $('workshop-open').hidden=show;
- if(show){if(current>=0){generation++;ready=false;current=-1;closeLesson(true);detail.classList.remove('is-visible');pointers.clear()}
+ if(show){detailBackdrop.hidden=true;detail.removeAttribute('data-drawer');if(current>=0){generation++;ready=false;current=-1;closeLesson(true);detail.classList.remove('is-visible');pointers.clear()}
  $('design-comparison').hidden=true;
  setStudioStep(document.querySelector('[data-studio-tab].active')?.dataset.studioTab==='shape'?1:2);meshDirty=true;textureDirty=true;loadMotif(studioState.motif);cover.hidden=true;detail.hidden=true;cancelAnimationFrame(animation);animation=0;window.scrollTo(0,0);studioCanvas.style.visibility='visible';studioResize();updateStudio();$('workshop-back').focus({preventScroll:true})}
  else{detail.hidden=false;cover.hidden=current>=0;if(!initial){window.scrollTo(0,0);$('workshop-open').focus({preventScroll:true});}cancelAnimationFrame(studioDraw);studioDraw=0;if(current>=0){resize();schedule()}}
@@ -2548,7 +2528,7 @@ function updateArtworkEstimate(){const e=artworkEstimate();$('artwork-estimate')
 document.querySelectorAll('[data-shape]').forEach(r=>r.addEventListener('input',updateArtworkEstimate));
 
 updateArtworkEstimate();
-$('save-work-top').addEventListener('click',saveArtwork);$('download-work').addEventListener('click',downloadArtwork);$('workshop-open').addEventListener('click',()=>{if(comparisonMode){returnToPorcelainHall();return}detailReturnToStudio=false;$('recommendation-return').hidden=true;setStudioVisible(true)});$('workshop-back').addEventListener('click',returnToPorcelainHall);window.addEventListener('resize',studioResize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestStudioDraw()});
+$('save-work-top').addEventListener('click',saveArtwork);$('download-work').addEventListener('click',downloadArtwork);$('workshop-open').addEventListener('click',()=>{if(comparisonMode){returnToPorcelainHall();return}detailReturnToStudio=false;$('recommendation-return').hidden=true;setStudioVisible(true)});$('detail-workshop-open').addEventListener('click',()=>{detailReturnToStudio=false;$('recommendation-return').hidden=true;setStudioVisible(true)});$('workshop-back').addEventListener('click',returnToPorcelainHall);window.addEventListener('resize',studioResize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestStudioDraw()});
 let comparisonActive=false,comparisonFrame=0,comparisonLeftOrigin=null,comparisonRightOrigin=null,comparisonMineReady=false;
 let comparisonYaw=0,comparisonPitch=0,comparisonZoom=1,comparisonPaused=false,comparisonLast=0,comparisonPointers=new Map();
 const comparisonBoard=$('comparison-board'),comparisonDiffs=$('comparison-differences');
@@ -2638,6 +2618,6 @@ setStudioVisible(false,true);
     }
     window.__ceramicLoading.hide();
   </script>
-  <script src="archive.js?v=42"></script>
+  <script src="archive.js?v=45"></script>
 </body>
 </html>

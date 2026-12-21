@@ -50,11 +50,11 @@
     return {index,title,latin,name,era,kind};
   });
   const root=$('archive'), shelf=$('reel-shelf'), stage=$('reel-stage'), play=$('reel-play');
-  const sheet=$('reel-sheet'), ruler=$('reel-time'), pointer=$('reel-pointer');
+  const ruler=$('reel-time'), pointer=$('reel-pointer');
   const menu=$('reel-menu'), links=$('reel-links');
   const N=reels.length, P=1400, mod=(x,n)=>((x%n)+n)%n;
   const relative=(x,n)=>mod(x+n/2,n)-n/2, smooth=x=>x*x*(3-2*x);
-  const ease='cubic-bezier(.2,.8,.2,1)', clipEase='cubic-bezier(.76,0,.18,1)';
+  const ease='cubic-bezier(.2,.8,.2,1)';
   const tapes=Array.from({length:N},(_,v)=>{
     const el=document.createElement('div'), i=v;
     el.className='reel-tape';
@@ -97,14 +97,13 @@
   function measure(){
     if(!root.offsetWidth)return;
     W=root.offsetWidth; H=shelf.offsetHeight-100; cy=shelf.offsetTop;
-    ws=H*142/840; d=H*474/900; gap=H*.035; U=H*(W<768?1.05:1.3);
-    XS=[0];
-    for(let u=2;u<3*U;u+=2) XS.push(XS.at(-1)+2/(1+(u/U)**1.6));
+    ws=0; d=H*474/900; gap=W*.84/(N-1); U=H*(W<768?1.05:1.3);
     wake();
   }
   function caption(i,dir){
     const item=reels[i];
-    const labels=[item.title,item.latin+'　/　'+item.name,item.era+'　—　'+item.kind];
+    const context=item.era.replaceAll(item.kind,'').replace(/[　\s·—/]+$/,'').trim();
+    const labels=[item.kind,item.latin+'　/　'+item.name,context];
     root.querySelectorAll('.reel-mask').forEach((mask,j)=>{
       const line=document.createElement('span');
       line.textContent=labels[j];
@@ -147,32 +146,29 @@
     const i=mod(Math.round(s),N);
     if(i!==active)caption(i,Math.sign(s-prev)||1);
     const delta=Math.abs(target-s);
-    const onCover=hover===i&&delta<.3&&!sheet.open&&!drag;
+      const onCover=hover===i&&delta<.3&&!drag;
     const dx=(mx??W/2)-W/2,dy=(my??cy)-cy;
     rx=damp(rx,onCover&&!reduce.matches?-dy/(H*.5)*5:0,7);
     ry=damp(ry,reduce.matches?0:onCover?dx/(.55*d)*8:dx/W*4,7);
-    // Integrate projected distance along the arc. Interpolation keeps movement subpixel smooth.
+    // Spread all cover faces as a hand of cards along a shallow fan.
     tapes.forEach((t,v)=>{
       const r=relative(v-s,N), abs=Math.abs(r);
-      const B=abs<1?(r+Math.sin(Math.PI*r)/Math.PI)/2:Math.sign(r)*.5;
-      const u=r*(ws+gap)+(d-ws+1.4*gap)*B, a=Math.abs(u)/U;
-      t.el.hidden=a>1.95;
-      if(t.el.hidden){t.lift=0;return}
-      const o=smooth(Math.max(0,1-abs)), k=1+a**1.6, sc=1/k;
-      const j=Math.abs(u)/2, lo=Math.floor(j);
-      const x=Math.sign(u)*(XS[lo]+(XS[lo+1]-XS[lo])*(j-lo))*k;
-      const z=P*(1-k)+o*H*.1;
-      t.lift=damp(t.lift,hover===v&&abs>.5&&!drag?1:0,12);
-      const y=(H*.21*(1-sc)+o*H*.012-t.lift*H*.05)*k;
-      const angle=Math.sign(u)*Math.min(1,a)*26*(1-o)+(ry-90)*o;
-      t.el.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateX('+rx*o+'deg) rotateY('+angle+'deg)';
-      t.el.style.zIndex=Math.round(3000+z);
-      t.sp.style.setProperty('--shade',Math.min(.6,o*.55+(1-sc)*.32));
-      t.cv.style.setProperty('--shade',(1-o)*.82);
+      const f=Math.max(-1,Math.min(1,r/(N/2)));
+      const o=smooth(Math.max(0,1-abs));
+      const x=f*W*.42;
+      t.el.hidden=false;
+      t.lift=damp(t.lift,hover===v?1:0,12);
+      const y=H*(.07+Math.pow(Math.abs(f),1.2)*.26)-o*H*.1-t.lift*H*.045;
+      const angle=f*52+(o?ry*.05:0);
+      const scale=1-Math.abs(f)*.1+o*.045;
+      t.el.style.transform='translate3d('+x+'px,'+y+'px,'+(o*8)+'px) rotateZ('+angle+'deg) scale('+scale+')';
+      t.el.style.zIndex=String(1000-Math.round(abs*10));
+      t.sp.style.setProperty('--shade','0');
+      t.cv.style.setProperty('--shade',(1-o)*.38);
     });
     const position=Math.max(0,Math.min(N-1,i+s-Math.round(s)));
     dot.style.left=position/(N-1)*100+'%';
-    play.style.transform='scale('+(sheet.open?0:smooth(Math.max(0,1-delta*3)))+')';
+    play.style.transform='scale('+smooth(Math.max(0,1-delta*3))+')';
     if(mx!=null){
       cx=damp(cx,mx,16,.1);cyPointer=damp(cyPointer,my,16,.1);
       pointer.style.transform='translate3d('+cx+'px,'+cyPointer+'px,0)';
@@ -185,7 +181,7 @@
     hover=-1;mx=my=null;wake();
   }
   function canBrowse(){
-    return !cover.hidden&&!sheet.open&&current<0&&!entering&&$('workshop').hidden;
+    return !cover.hidden&&current<0&&!entering&&$('workshop').hidden;
   }
   document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||W<768||!canBrowse()||!e.target.closest('#archive,.reel-bar')){
@@ -269,60 +265,12 @@
       e.preventDefault();jump(s+relative((e.key==='Home'?0:N-1)-s,N));
     }
   });
-  const drops=[[150,330,0],[340,600,120],[250,120,220],[90,760,300],[400,250,360],[260,860,420],[230,470,180]].map(([x,y,delay])=>{
-    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-    circle.setAttribute('cx',x);circle.setAttribute('cy',y);
-    sheet.querySelector('mask g').append(circle);
-    return {circle,delay};
-  });
-  const poster=sheet.querySelector('image'), mask=poster.parentElement;
-  let closing=false;
-  function clip(){
-    const rect=tapes[mod(Math.round(s),N)].cv.getBoundingClientRect();
-    return 'inset('+rect.top+'px '+(innerWidth-rect.right)+'px '+(innerHeight-rect.bottom)+'px '+rect.left+'px round 3px)';
-  }
   function open(){
-    if(!canBrowse()||closing||active<0||Math.abs(target-s)>.5)return;
+    if(!canBrowse()||active<0||Math.abs(target-s)>.5)return;
     jump(s);stopCursor();
-    const item=reels[active];
-    $('reel-no').textContent='Vol. '+String(active+1).padStart(2,'0')+'　/　'+item.latin+'　/　'+item.name;
-    $('reel-title').textContent=item.title;
-    $('reel-meta').textContent=item.era+'　/　'+item.kind;
-    const record=porcelain[item.index];
-    $('reel-story').textContent=item.index<6?record.pattern[0]:record.tagline;
-    $('reel-credit').textContent='中国瓷色　·　'+item.name;
-    poster.setAttribute('x',-(active%6)*474);poster.setAttribute('y',-Math.floor(active/6)*900);
-    const start=clip();
-    sheet.showModal();sheet.scrollTop=0;
-    if(reduce.matches){mask.removeAttribute('mask');return}
-    sheet.animate([{clipPath:start},{clipPath:'inset(0 round 0px)'}],{duration:1050,easing:clipEase});
-    sheet.querySelectorAll('article>div>*').forEach((el,i)=>{
-      el.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:900,delay:620+i*75,easing:ease,fill:'both'});
-    });
-    mask.setAttribute('mask','url(#reel-bleed)');
-    drops.forEach(({circle,delay},i)=>{
-      const a=circle.animate([{r:'0px'},{r:'720px'}],{duration:1250,delay:520+delay,easing:'cubic-bezier(.215,.61,.355,1)',fill:'both'});
-      if(i===5)a.onfinish=()=>mask.removeAttribute('mask');
-    });
-  }
-  function finish(){
-    sheet.getAnimations({subtree:true}).forEach(a=>a.cancel());
-    sheet.close();closing=false;wake();play.focus({preventScroll:true});
-  }
-  function close(){
-    if(closing)return;
-    closing=true;
-    if(reduce.matches){finish();return}
-    const start=getComputedStyle(sheet).clipPath;
-    sheet.animate([{clipPath:start==='none'?'inset(0 round 0px)':start},{clipPath:clip()}],{duration:850,easing:clipEase,fill:'both'}).onfinish=finish;
+    choosePorcelain(reels[active].index);
   }
   play.onclick=open;
-  $('reel-close').onclick=close;
-  sheet.oncancel=e=>{e.preventDefault();close()};
-  $('reel-view').onclick=()=>{
-    if(closing)return;
-    finish();choosePorcelain(reels[active].index);
-  };
   new ResizeObserver(measure).observe(root);
   window.addEventListener('resize',measure);
   measure();
