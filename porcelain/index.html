@@ -729,6 +729,13 @@
   .workshop {
     color:var(--studio-copy);
   }
+  .studio-inspiration button:focus-visible { outline:2px solid #d9bc87; outline-offset:3px; }
+  .studio-inspiration { display:flex; align-items:baseline; gap:10px; max-width:1500px; margin:0 auto 12px; padding:12px 16px; border:1px solid var(--studio-line); border-left:3px solid var(--studio-blue); color:var(--studio-copy); background:#f7f4ee; }
+  .studio-inspiration>span { color:var(--studio-muted); font-size:12px; }
+  .studio-inspiration strong { color:var(--studio-ink); font-family:"Songti SC","Noto Serif CJK SC",serif; font-size:16px; font-weight:500; }
+  .studio-inspiration small { color:var(--studio-muted); }
+  .studio-inspiration button { margin-left:auto; border:0; color:var(--studio-blue); background:transparent; cursor:pointer; font:inherit; font-size:12px; }
+  #workshop { scroll-margin-top:12px; }
   .studio-topbar { color:var(--studio-ink); background:var(--studio-paper); border-color:var(--studio-line); }
   .studio-brand,.studio-brand small,.studio-steps { color:var(--studio-ink); }
   .studio-brand .brand-mark { color:var(--studio-surface); background:var(--studio-ink); }
@@ -856,7 +863,7 @@
   .workshop :focus-visible,.similar-dialog :focus-visible,.poster-dialog :focus-visible,
   .recommendation-return button:focus-visible { outline:2px solid var(--studio-blue); outline-offset:2px; }
 </style>
-  <link rel="stylesheet" href="archive.css?v=45">
+  <link rel="stylesheet" href="archive.css?v=46">
 <script>
 (()=>{
  let done=false;
@@ -879,7 +886,7 @@
       <a class="reel-brand" href="#archive">中国瓷色 <i></i> Porcelain Archive</a>
       <nav aria-label="首页导航">
         <label class="reel-picker">选卷　<span id="reel-number">06 / 42</span><select aria-label="按器物名称选卷"></select></label>
-        <button id="workshop-open" type="button">自制瓷器　↗</button>
+        <button id="workshop-open" type="button">前往制作区　↓</button>
         <button id="reel-menu" type="button" aria-label="网站菜单" aria-expanded="false" aria-controls="reel-links"></button>
       </nav>
       <div id="reel-links" hidden>
@@ -905,6 +912,7 @@
         </div>
         <div id="reel-time" role="slider" tabindex="0" aria-label="按卷号切换瓷器" aria-valuemin="1" aria-valuemax="42" title="点击或拖动，按卷号浏览"><i></i></div>
         <p class="reel-time-help">时间轴数字对应卡牌编号　·　拖动圆点可快速切换</p>
+        <div class="reel-make-row"><span id="reel-make-label" aria-live="polite">正在选择一件瓷器</span><button id="reel-make" type="button">以此瓷器为灵感制作 ↓</button></div>
         <footer class="reel-label"><span>© 中国瓷色 · Porcelain Archive</span><span>左右拖动 · 点击封面</span></footer>
         <div id="reel-pointer" aria-hidden="true"><span>OPEN<br>展开</span></div>
       </div>
@@ -965,12 +973,13 @@
     <div class="detail-workshop-action"><button class="detail-workshop-button" id="detail-workshop-open" type="button">进入瓷器制作 <span aria-hidden="true">↗</span></button></div>
     </section>
     <section class="workshop" id="workshop" hidden aria-labelledby="workshop-title">
+      <div class="studio-inspiration" id="studio-inspiration" hidden><span>当前灵感</span><strong id="studio-inspiration-title"></strong><small id="studio-inspiration-era"></small><button type="button" id="inspiration-change">更换灵感 ↑</button></div>
       <header class="studio-topbar">
         <div class="studio-brand"><span class="brand-mark">瓷</span><span>入器作 <small>PORCELAIN STUDIO</small></span></div>
         <nav class="studio-steps" aria-label="创作流程">
           <span class="current"><i>1</i> 选择器形</span><b aria-hidden="true">›</b><span><i>2</i> 设计创作</span><b aria-hidden="true">›</b><span><i>3</i> 预览与比较</span>
         </nav>
-        <div class="studio-top-actions"><button type="button" class="back-button" id="workshop-back">返回瓷器展厅</button><button type="button" class="save-top" id="save-work-top">保存作品</button></div>
+        <div class="studio-top-actions"><button type="button" class="back-button" id="workshop-back">回到选瓷区 ↑</button><button type="button" class="save-top" id="save-work-top">保存作品</button></div>
       </header>
       <div class="studio">
         <nav class="studio-rail" aria-label="设计工具">
@@ -2604,22 +2613,85 @@ function showSimilarKnowledge(item){
 function returnToPorcelainHall(){
  detailReturnToStudio=false;$('workshop-open').textContent='自制瓷器　↗';comparisonMode=false;if(comparisonActive)endComparison();document.body.classList.remove('comparison-mode');
  detail.classList.remove('is-visible');detail.hidden=true;$('design-comparison').hidden=true;$('design-comparison').replaceChildren();
- studioSection.hidden=true;$('recommendation-return').hidden=true;$('workshop-open').hidden=false;$('workshop-open').textContent='自制瓷器　↗';
+ studioSection.hidden=false;$('recommendation-return').hidden=true;$('workshop-open').hidden=false;$('workshop-open').textContent='前往制作区　↓';
  closeLesson(true);vesselPress=null;entering=false;generation++;current=-1;ready=false;pointers.clear();
  cancelAnimationFrame(animation);animation=0;cancelAnimationFrame(studioDraw);studioDraw=0;
   cover.classList.remove('cover-exit');cover.hidden=false;document.body.removeAttribute('data-porcelain');$('reading-points').hidden=true;
- window.scrollTo(0,0);$('reel-play').focus({preventScroll:true});
+ requestStudioDraw();
+ window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});$('reel-make').focus({preventScroll:true});
 }
+let currentInspirationIndex=null,studioFirstOpenSignature=null,studioLastAppliedSignature=null;
+function studioDesignSignature(){
+ return JSON.stringify({blank:studioState.blank,shape:studioState.shape,glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images,handles:studioState.handles,finish:studioState.finish});
+}
+function presetForPorcelain(index){
+ const item=porcelain[index],model=models[index];
+ if(!item||!model)return null;
+ const text=`${item.name||''} ${model.title||''} ${model.caption||''}`;
+ let blank=0;
+ if(/八方|四系/.test(text))blank=10;
+ else if(/盘/.test(text))blank=6;
+ else if(/碗|杯|盏/.test(text))blank=7;
+ else if(/罐/.test(text))blank=5;
+ else if(/双耳壶/.test(text))blank=9;
+ else if(/壶|执壶/.test(text))blank=8;
+ else if(/梅瓶/.test(text))blank=4;
+ else if(/玉壶春/.test(text))blank=2;
+ else if(/天球瓶/.test(text))blank=1;
+ else if(/赏瓶/.test(text))blank=3;
+ else if(/蒜头瓶/.test(text))blank=2;
+ const id=String(item.id||'').toLowerCase();
+ let glaze='ivory';
+ if(id==='celadon'||/青瓷|青釉|龙泉|越窑/.test(text))glaze=/天青|汝窑|雨过天青/.test(text)?'tianqing':'celadon';
+ else if(id==='blue'||id==='doucai'||id==='wucai'||/青花|斗彩|五彩|钴蓝/.test(text))glaze='bluewhite';
+ else if(id==='underglaze-red'||/釉里红|铜红/.test(text))glaze='underglaze';
+ else if(/祭红|郎红|豇豆红|霁红/.test(text))glaze='sacrificial-red';
+ else if(/黄釉|娇黄/.test(text))glaze='yellow';
+ else if(/茶叶末|茶末/.test(text))glaze='tea-dust';
+ else if(/乌金|黑釉/.test(text))glaze='qinghua-black';
+ else if(/月白|影青|甜白|德化/.test(text))glaze='moonwhite';
+ else if(model.base){
+   const nearest=glazes.map(g=>({g,d:g.rgb.reduce((sum,v,i)=>sum+(v-model.base[i])**2,0)})).sort((a,b)=>a.d-b.d)[0];
+   glaze=nearest?.g.id||glaze;
+ }
+ let motif='none';
+ if(/青花|缠枝莲|莲花|莲瓣/.test(text))motif='lotus';
+ else if(/梅花|松竹梅|岁寒/.test(text))motif='plum';
+ else if(/牡丹|花鸟|花卉|芙蓉/.test(text))motif='peony';
+ else if(/山水|荷塘|鱼藻|鸳鸯/.test(text))motif='landscape';
+ const patternColor=glaze==='bluewhite'?'#35639a':glaze==='underglaze'||glaze==='sacrificial-red'?'#a53a34':glaze==='celadon'||glaze==='tianqing'?'#527a68':glaze==='yellow'?'#8a6b28':glaze==='qinghua-black'?'#383633':'#536779';
+ return {index,item,model,blank,glaze,motif,patternColor};
+}
+function applyPorcelainInspiration(index){
+ const preset=presetForPorcelain(index);if(!preset)return;
+ const current=studioDesignSignature(),baseline=studioLastAppliedSignature??studioFirstOpenSignature;
+ if(baseline&&current!==baseline&&!window.confirm('当前作品已有修改。套用新灵感会重设器型、轮廓、釉色和纹样，保留你的落款文字与自选图片。要继续吗？'))return;
+ editSaved=null;$('artwork-name').value=preset.item.name;$('save-status').textContent='';
+ currentInspirationIndex=index;selected=preset.item;updateGalleryPalette(selected.id);
+ studioState.blank=preset.blank;studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};studioState.glaze=preset.glaze;studioState.motif=preset.motif;studioState.patternColor=preset.patternColor;studioState.handles=!!studioForms[preset.blank].twin;studioState.finish=normalizeFinish(defaultFinish(),studioForms[preset.blank]);frontOfForm();
+ $('studio-inspiration').hidden=false;$('studio-inspiration-title').textContent=preset.item.name;$('studio-inspiration-era').textContent=preset.model.era;
+ document.querySelectorAll('[data-shape]').forEach(input=>{input.value='1';$(`shape-${input.dataset.shape}-value`).textContent='100%'});
+ $('handles-toggle').checked=studioState.handles;renderMotifOptions(document.querySelector('[data-motif-category].active')?.dataset.motifCategory||'recommended');syncFinish();
+ showStudioKnowledge(preset.motif==='none'?'shape':'motif',preset.motif==='none'?studioNames[preset.blank]:preset.motif);
+ setStudioVisible(true);studioLastAppliedSignature=studioDesignSignature();
+}
+window.addEventListener('porcelain-reel-change',event=>{
+ const {index,item}=event.detail||{};if(!Number.isInteger(index)||!item)return;
+ currentInspirationIndex=index;
+ $('reel-make-label').textContent=`第 ${String(item.index+1).padStart(2,'0')} 卷 · ${item.name}`;
+});
+$('reel-make').addEventListener('click',()=>applyPorcelainInspiration(currentInspirationIndex));
+$('inspiration-change').addEventListener('click',()=>{window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});$('reel-make').focus({preventScroll:true})});
 function setStudioVisible(show,initial=false){
  studioSection.hidden=!show;
- $('workshop-open').hidden=show;
- if(show){detailBackdrop.hidden=true;detail.removeAttribute('data-drawer');if(current>=0){generation++;ready=false;current=-1;closeLesson(true);detail.classList.remove('is-visible');pointers.clear()}
+ $('workshop-open').hidden=false;
+ if(show){if(!studioFirstOpenSignature)studioFirstOpenSignature=studioDesignSignature();detailBackdrop.hidden=true;detail.removeAttribute('data-drawer');if(current>=0){generation++;ready=false;current=-1;closeLesson(true);detail.classList.remove('is-visible');pointers.clear()}
  $('design-comparison').hidden=true;
- setStudioStep(document.querySelector('[data-studio-tab].active')?.dataset.studioTab==='shape'?1:2);meshDirty=true;textureDirty=true;loadMotif(studioState.motif);cover.hidden=true;detail.hidden=true;cancelAnimationFrame(animation);animation=0;window.scrollTo(0,0);studioCanvas.style.visibility='visible';studioResize();updateStudio();$('workshop-back').focus({preventScroll:true})}
+ setStudioStep(document.querySelector('[data-studio-tab].active')?.dataset.studioTab==='shape'?1:2);meshDirty=true;textureDirty=true;loadMotif(studioState.motif);cover.hidden=false;detail.hidden=true;cancelAnimationFrame(animation);animation=0;studioCanvas.style.visibility='visible';studioResize();updateStudio();studioSection.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'})}
  else{detail.hidden=false;cover.hidden=current>=0;if(!initial){window.scrollTo(0,0);$('workshop-open').focus({preventScroll:true});}cancelAnimationFrame(studioDraw);studioDraw=0;if(current>=0){resize();schedule()}}
 }
 let activePosterItem=null;
-function editSavedArtwork(item){Object.assign(studioState,JSON.parse(JSON.stringify(item.state)),{finish:normalizeFinish(item.state.finish,studioForms[item.state.blank])});frontOfForm();loadImageLayers(studioState.images||(item.state.imageData?[{id:`legacy-${Date.now()}`,data:item.state.imageData,size:.5,shape:'original',opacity:.88,x:.5,y:.5}]:[]));$('handles-toggle').checked=!!studioState.handles;editSaved=item.id;$('artwork-name').value=item.name;renderSimilar();document.querySelectorAll('[data-shape]').forEach(r=>{r.value=studioState.shape[r.dataset.shape];$(`shape-${r.dataset.shape}-value`).textContent=Math.round(r.value*100)+'%'});setStudioVisible(true)}
+function editSavedArtwork(item){Object.assign(studioState,JSON.parse(JSON.stringify(item.state)),{finish:normalizeFinish(item.state.finish,studioForms[item.state.blank])});frontOfForm();loadImageLayers(studioState.images||(item.state.imageData?[{id:`legacy-${Date.now()}`,data:item.state.imageData,size:.5,shape:'original',opacity:.88,x:.5,y:.5}]:[]));$('handles-toggle').checked=!!studioState.handles;editSaved=item.id;$('studio-inspiration').hidden=true;currentInspirationIndex=null;$('artwork-name').value=item.name;renderSimilar();document.querySelectorAll('[data-shape]').forEach(r=>{r.value=studioState.shape[r.dataset.shape];$(`shape-${r.dataset.shape}-value`).textContent=Math.round(r.value*100)+'%'});setStudioVisible(true)}
 function openSavedPoster(item){activePosterItem=item;$('poster-title').textContent=`${item.name} · 个人藏品海报`;drawCollectionPoster(item,false);if(!$('poster-dialog').open)$('poster-dialog').showModal()}
 function drawCollectionPoster(item,download=false){
  const canvas=$('poster-canvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=item.state||{},glaze=glazes.find(x=>x.id===s.glaze)||glazes[0],motif=s.images?.length?`自选纹样 ${s.images.length} 张`:motifs.find(x=>x[0]===s.motif)?.[1]||'素面',shape=studioNames[s.blank]||'定制器物';
@@ -2689,7 +2761,7 @@ function updateArtworkEstimate(){const e=artworkEstimate();$('artwork-estimate')
 document.querySelectorAll('[data-shape]').forEach(r=>r.addEventListener('input',updateArtworkEstimate));
 
 updateArtworkEstimate();
-$('save-work-top').addEventListener('click',saveArtwork);$('download-work').addEventListener('click',downloadArtwork);$('workshop-open').addEventListener('click',()=>{if(comparisonMode){returnToPorcelainHall();return}detailReturnToStudio=false;$('recommendation-return').hidden=true;setStudioVisible(true)});$('detail-workshop-open').addEventListener('click',()=>{detailReturnToStudio=false;$('recommendation-return').hidden=true;setStudioVisible(true)});$('workshop-back').addEventListener('click',returnToPorcelainHall);window.addEventListener('resize',studioResize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestStudioDraw()});
+$('save-work-top').addEventListener('click',saveArtwork);$('download-work').addEventListener('click',downloadArtwork);$('workshop-open').addEventListener('click',()=>{if(comparisonMode){returnToPorcelainHall();return}detailReturnToStudio=false;$('recommendation-return').hidden=true;if(currentInspirationIndex!==null)applyPorcelainInspiration(currentInspirationIndex);else setStudioVisible(true)});$('detail-workshop-open').addEventListener('click',()=>{detailReturnToStudio=false;$('recommendation-return').hidden=true;applyPorcelainInspiration(current>=0?current:currentInspirationIndex)});$('workshop-back').addEventListener('click',returnToPorcelainHall);window.addEventListener('resize',studioResize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestStudioDraw()});
 let comparisonActive=false,comparisonFrame=0,comparisonLeftOrigin=null,comparisonRightOrigin=null,comparisonMineReady=false;
 let comparisonYaw=0,comparisonPitch=0,comparisonZoom=1,comparisonPaused=false,comparisonLast=0,comparisonPointers=new Map();
 const comparisonBoard=$('comparison-board'),comparisonDiffs=$('comparison-differences');
@@ -2770,7 +2842,7 @@ buildWorkshopControls();showStudioKnowledge('shape',studioNames[studioState.blan
  document.querySelectorAll('[data-studio-tab]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.studioTab;document.querySelectorAll('[data-studio-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});document.querySelectorAll('[data-tool-panel]').forEach(x=>x.classList.toggle('active',x.dataset.toolPanel===key));setStudioStep(key==='shape'?1:2);showStudioKnowledge('tab',key)}));
 
  $('studio-view-front').addEventListener('click',()=>{studioState.bottom=false;studioState.yaw=0;studioState.pitch=studioForms[studioState.blank].pitch;studioState.zoom=1;$('bottom-view').textContent='查看器底';studioResume=performance.now()+1450;requestStudioDraw()});$('studio-view-45').addEventListener('click',()=>{studioState.bottom=false;studioState.yaw=Math.PI/4;studioState.pitch=.08;studioState.zoom=1;$('bottom-view').textContent='查看器底';studioResume=performance.now()+1450;requestStudioDraw()});$('studio-auto').addEventListener('click',()=>{studioState.paused=!studioState.paused;$('studio-auto').textContent=studioState.paused?'开启自转':'暂停自转';studioLast=performance.now();if(!studioState.paused)requestStudioDraw()});
-$('cover-workshop').addEventListener('click',()=>setStudioVisible(true));
+$('cover-workshop').addEventListener('click',()=>currentInspirationIndex!==null?applyPorcelainInspiration(currentInspirationIndex):setStudioVisible(true));
 setStudioVisible(false,true);
 
     if('ResizeObserver' in window){
@@ -2779,6 +2851,6 @@ setStudioVisible(false,true);
     }
     window.__ceramicLoading.hide();
   </script>
-  <script src="archive.js?v=45"></script>
+  <script src="archive.js?v=46"></script>
 </body>
 </html>

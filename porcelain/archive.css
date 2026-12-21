@@ -92,6 +92,11 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 #reel-time span { position:absolute; top:24px; transform:translateX(-50%); font:500 9.5px/1 var(--reel-font) }
 #reel-time i { width:9px; height:9px; margin-left:-4.5px; border-radius:50%; z-index:2 }
 .reel-time-help { position:absolute; z-index:12; top:calc(min(11svh,90px) + 43px); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; color:#4b4a45; font:500 11px/1.5 var(--reel-font); letter-spacing:.04em; text-align:center }
+.reel-make-row { position:absolute; z-index:16; left:50%; bottom:clamp(54px,8svh,88px); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; width:min(760px,calc(100% - 32px)); color:#4b4a45; font:500 12px/1.4 var(--reel-font); text-align:center }
+.reel-make-row>span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.reel-make-row button { min-height:42px; padding:10px 16px; border:1px solid #315b52; color:#fffdf5; background:#28594f; cursor:pointer; font:500 13px var(--reel-font); letter-spacing:.03em; transition:background-color .2s,border-color .2s }
+.reel-make-row button:hover { background:#356c61; border-color:#356c61 }
+.reel-make-row button:focus-visible,.studio-inspiration button:focus-visible { outline:2px solid #a34f3d; outline-offset:3px }
 #archive footer { bottom:min(2.7svh,24px); font-size:clamp(9px,1.26svh,10.5px) }
 #reel-pointer { display:none }
 @media(min-width:768px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
@@ -121,6 +126,8 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
   .reel-arrow:last-child { left:auto; right:10px; transform:rotate(180deg) }
   #reel-time { top:74px }
   .reel-time-help { top:116px; font-size:10px }
+  .reel-make-row { bottom:clamp(64px,9svh,90px); gap:8px; font-size:10px }
+  .reel-make-row button { min-height:44px; padding:10px 13px; font-size:12px }
   #reel-time span.minor-label { display:none }
 }
 @media(max-height:640px) {

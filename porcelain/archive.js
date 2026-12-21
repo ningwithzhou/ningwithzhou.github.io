@@ -127,6 +127,7 @@
     counter.textContent=footer.dataset.count=number(i)+' / '+N;
     for(const select of pickers)select.value=i;
     active=i;
+    window.dispatchEvent(new CustomEvent('porcelain-reel-change',{detail:{index:reels[i].index,item:reels[i]}}));
   }
   function frame(now){
     frameId=0;
