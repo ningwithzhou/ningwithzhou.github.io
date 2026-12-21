@@ -192,7 +192,7 @@
     hover=-1;mx=my=null;wake();
   }
   function canBrowse(){
-    return !cover.hidden&&current<0&&!entering&&($('workshop').hidden||root.dataset.selecting==='true');
+    return !cover.hidden&&current<0&&!entering;
   }
   document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse'||W<768||!canBrowse()||!e.target.closest('#archive,.reel-bar')){
