@@ -2451,15 +2451,27 @@ function customTexture(){
  x.putImageData(seamPixels,0,0);
  // Separate UV atlas region for a maker's mark on the underside of the foot.
  if(studioState.inscription){
-   x.save();x.beginPath();x.arc(896,512,52,0,Math.PI*2);x.fillStyle='rgba(250,246,232,.78)';x.fill();
-   x.strokeStyle=studioState.patternColor;x.lineWidth=3;x.stroke();x.textAlign='center';x.textBaseline='middle';
-   x.fillStyle=studioState.patternColor;
-   const chars=Array.from(studioState.inscription).slice(0,10);const text=chars.join('');
-   const fontSize=text.length>7?14:text.length>4?17:21;
-   x.font='bold '+fontSize+'px "Songti SC",serif';
-   // The stamp sits on the downward-facing foot disk. Rotate the inscription
-   // so it reads upright while viewing the vessel from below.
-   x.translate(896,512);x.scale(1,-1);x.fillText(text,0,0,90);x.restore();
+   x.save();
+   const chars=Array.from(studioState.inscription).slice(0,10);
+   // The foot samples a disk of radius 64. Keep all four corners inside it.
+   const size=84,pad=6,inner=size-2*pad;
+   x.translate(896,512);x.scale(1,-1);
+   x.fillStyle='rgba(250,246,232,.82)';x.fillRect(-size/2,-size/2,size,size);
+   x.strokeStyle=x.fillStyle=studioState.patternColor;
+   x.lineWidth=3;x.strokeRect(-size/2+1.5,-size/2+1.5,size-3,size-3);
+   x.lineWidth=1.5;x.strokeRect(-inner/2,-inner/2,inner,inner);
+   // Read down each column, from right to left. Center an unpaired character.
+   const columns=Math.ceil(chars.length/2),cell=inner/columns;
+   const fontSize=Math.floor(Math.min(cell,inner/Math.min(2,chars.length))*.84);
+   x.font='bold '+fontSize+'px "Songti SC","SimSun",serif';
+   x.textAlign='center';x.textBaseline='middle';
+   chars.forEach((char,index)=>{
+     const column=Math.floor(index/2),row=index%2;
+     const px=((columns-1)/2-column)*cell;
+     const py=(!row&&index===chars.length-1)?0:(row-.5)*inner/2;
+     x.fillText(char,px,py,cell*.86);
+   });
+   x.restore();
  }
  return c;
 }
