@@ -1161,7 +1161,27 @@ const motifSources=["data:image/webp;base64,UklGRno4AwBXRUJQVlA4IG44AwAQwgidASro
 // Cross sections are (distance from the rim, radius) in the reference image.
 // Trace the outer wall, underside and cavity as one continuous surface.
 function lathe(p) {
-  if(p.sculpture)return galleryModels.sculpt(p);
+  if(p.sculpture){
+    const mesh=galleryModels.sculpt(p);
+    if(!p.studioCustom)return mesh;
+    const shape=studioState.shape, stride=10, vertices=mesh.vertices;
+    let minY=Infinity,maxY=-Infinity;
+    for(let i=1;i<vertices.length;i+=stride){minY=Math.min(minY,vertices[i]);maxY=Math.max(maxY,vertices[i])}
+    const span=Math.max(maxY-minY,1e-6),mid=(maxY+minY)/2;
+    const radialAt=y=>{
+      const d=(maxY-y)/span,mouth=1-smoothstep(.035,.21,d),foot=smoothstep(.83,.965,d),neck=(1-mouth)*(1-smoothstep(.23,.49,d));
+      return mouth*shape.mouth+neck*shape.neck+(1-mouth-neck-foot)*shape.body+foot*shape.foot;
+    };
+    for(let i=0;i<vertices.length;i+=stride){
+      const radial=radialAt(vertices[i+1]),vertical=shape.height;
+      vertices[i]*=radial;vertices[i+2]*=radial;vertices[i+1]=mid+(vertices[i+1]-mid)*vertical;
+      const nx=vertices[i+3]/radial,ny=vertices[i+4]/vertical,nz=vertices[i+5]/radial,n=Math.hypot(nx,ny,nz)||1;
+      vertices[i+3]=nx/n;vertices[i+4]=ny/n;vertices[i+5]=nz/n;
+    }
+    mesh.rings=mesh.rings.map(([r,y])=>[r*radialAt(y),mid+(y-mid)*shape.height]);
+    mesh.width*=Math.max(shape.mouth,shape.neck,shape.body,shape.foot);
+    return mesh;
+  }
   const slices = p.lotusBowl?224:160, outside = p.profile, [height, foot] = outside.at(-1);
   function facetRadius(angle){
     if(!p.octagonal)return 1;
@@ -2053,7 +2073,7 @@ if('IntersectionObserver' in window){
 }
 
 const studioCanvas=$('studio-canvas'), studioFallback=$('studio-fallback'), studioSection=$('workshop');
-studioCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();studioReady=false;cancelAnimationFrame(studioDraw);studioDraw=0;const loading=$('studio-loading');if(loading){loading.hidden=false;loading.querySelector('span').textContent='图形设备正在恢复，请耐心等待…'}studioFallback.src=blankImage(studioState.blank);studioFallback.hidden=false;studioCanvas.style.visibility='hidden'});
+studioCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();studioReady=false;cancelAnimationFrame(studioDraw);studioDraw=0;const loading=$('studio-loading');if(loading){loading.hidden=false;loading.querySelector('span').textContent='图形设备正在恢复，请耐心等待…'}studioFallback.src=currentBlankImage();studioFallback.hidden=false;studioCanvas.style.visibility='hidden'});
 studioCanvas.addEventListener('webglcontextrestored',()=>{studioRenderer=null;meshDirty=true;textureDirty=true;updateStudio()});
 const studioKnowledge={
  tab:{
@@ -2389,16 +2409,31 @@ function finishMap(f,blank){
  finishMaps.set(key,canvas);
  return canvas;
 }
-const studioState={finish:defaultFinish(),blank:0,shape:{height:1,body:1,neck:1,mouth:1,foot:1},glaze:'bluewhite',motif:'lotus',patternColor:'#9ac2ea',inscription:'',images:[],handles:false,bottom:false,paused:motion.matches,yaw:0,pitch:studioForms[0].pitch,zoom:1};
+const studioState={finish:defaultFinish(),blank:0,referenceIndex:null,shape:{height:1,body:1,neck:1,mouth:1,foot:1},glaze:'bluewhite',motif:'lotus',patternColor:'#9ac2ea',inscription:'',images:[],handles:false,bottom:false,paused:motion.matches,yaw:0,pitch:studioForms[0].pitch,zoom:1};
 let customImages=new Map(), selectedImageId=null;
 let studioRenderer=null,studioReady=false,studioDraw=0,studioLast=0,studioResume=0,studioPointers=new Map(),editSaved=null;
+function activeReferenceModel(){return Number.isInteger(studioState.referenceIndex)?getPorcelainModel(studioState.referenceIndex):null}
+function activeStudioPitch(){return activeReferenceModel()?.pitch??studioForms[studioState.blank].pitch}
+const studioReferenceImages=new Map();
+function currentBlankImage(){
+ const model=activeReferenceModel();if(!model)return blankImage(studioState.blank);
+ if(studioReferenceImages.has(studioState.referenceIndex))return studioReferenceImages.get(studioState.referenceIndex);
+ try{
+   const texture=document.createElement('canvas');texture.width=texture.height=512;
+   const context=texture.getContext('2d');context.fillStyle='#f5f1e7';context.fillRect(0,0,512,512);
+   const image=galleryModels.preview(model,texture).toDataURL('image/png');
+   studioReferenceImages.set(studioState.referenceIndex,image);return image;
+ }catch(error){return blankImage(studioState.blank)}
+}
+function currentStudioShapeName(){return Number.isInteger(studioState.referenceIndex)?(porcelain[studioState.referenceIndex]?.name||studioForms[studioState.blank].name):studioForms[studioState.blank].name}
 function frontOfForm(){
- Object.assign(studioState,{yaw:0,pitch:studioForms[studioState.blank].pitch,zoom:1,bottom:false});
+ Object.assign(studioState,{yaw:0,pitch:activeStudioPitch(),zoom:1,bottom:false});
  $('bottom-view').textContent='查看底部';
  studioResume=performance.now()+1450;
 }
 function shapedProfile(){
- const f=studioForms[studioState.blank], shape=studioState.shape;
+ const source=activeReferenceModel(), template=studioForms[studioState.blank], shape=studioState.shape;
+ const f=source?.profile?.length>2&&!source.sculpture?{name:source.title||porcelain[studioState.referenceIndex]?.name||template.name,pitch:source.pitch??template.pitch,wall:source.wall??template.wall,line:source.profile,inside:source.inner,wide:source.wide,octagonal:source.octagonal,fourLugs:source.fourLugs,ewer:source.ewer,lotus:source.lotusBowl,lid:source.lid}:template;
  const top=f.line[0][0], span=f.line.at(-1)[0]-top;
  const unit=600/Math.max(span,2*Math.max(...f.line.map(q=>q[1])));
  const height=span*unit*shape.height, wall=f.wall*unit;
@@ -2420,11 +2455,11 @@ function shapedProfile(){
  // Mount the accessories in the same coordinate system as the body.
  const mount=([x,y,r])=>[x*unit*widthAt(y)/300,(.5-depth(y))*height/300,r*unit/300];
  const glaze=glazes.find(g=>g.id===studioState.glaze);
- return {title:f.name,profile,inner,wall,base:glaze.rgb,gloss:finishGloss(),occlusion:.29,
+ return {title:f.name,profile,inner,wall,base:glaze.rgb,gloss:finishGloss(),occlusion:source?.occlusion??.29,gallery:!!source,
    finish:studioState.finish,wide:!!f.inside,flower:studioState.finish.rim==='flower',pearls:studioState.finish.pearls,
    shoulder:[.44,.37,.51,.43,.19,.36,0,0,.50,.32,.275][studioState.blank],
-   fixedScale:true,heightScale:shape.height,handles:studioState.handles,doubleEar:f.twin,octagonal:f.octagonal,fourLugs:f.fourLugs,bareBottom:f.fourLugs,
-   ewer:f.ewer,lotusBowl:f.lotus,mount,lid:f.lid};
+   fixedScale:true,heightScale:shape.height,handles:studioState.handles,doubleEar:template.twin,octagonal:f.octagonal,fourLugs:f.fourLugs,bareBottom:f.fourLugs,
+   ewer:f.ewer,lotusBowl:f.lotus,mount,lid:f.lid,id:source?Number(String(source.id).replace(/^extra-/,'')):null,ornament:source?.ornament,sculpture:!!source?.sculpture,studioCustom:true};
 }
 function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 const enamelCanvas=document.createElement('canvas');
@@ -2548,13 +2583,13 @@ function updateStudio(change="all"){
  try{
    if(!studioRenderer){const gl=studioCanvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});if(!gl||gl.isContextLost())throw Error('WebGL unavailable');studioRenderer=createRenderer(gl)}
 studioResize();studioReady=true;studioCanvas.style.visibility='visible';refreshStudio();requestStudioDraw();if(comparisonActive){comparisonMineReady=true;drawComparison()}if(loading)loading.hidden=true;if(studioReady)$('save-status').textContent='3D 预览已就绪，可拖动旋转。';
- }catch(err){studioReady=false;studioFallback.src=blankImage(studioState.blank);studioFallback.hidden=false;studioCanvas.style.visibility='hidden';if(loading){loading.hidden=false;loading.querySelector('span').textContent='暂时无法显示 3D，已显示素坯。请检查 WebGL 支持后重试。';loading.classList.add('failed');} $('save-status').textContent='3D 暂不可用，请检查浏览器硬件加速设置。';if(err.message!=='WebGL unavailable')console.error(err)}
+ }catch(err){studioReady=false;studioFallback.src=currentBlankImage();studioFallback.hidden=false;studioCanvas.style.visibility='hidden';if(loading){loading.hidden=false;loading.querySelector('span').textContent='暂时无法显示 3D，已显示素坯。请检查 WebGL 支持后重试。';loading.classList.add('failed');} $('save-status').textContent='3D 暂不可用，请检查浏览器硬件加速设置。';if(err.message!=='WebGL unavailable')console.error(err)}
  shapeLabels.forEach(([name,key])=>{const output=$(`shape-${key}-value`);if(output)output.textContent=Math.round(studioState.shape[key]*100)+'%'});
  document.querySelectorAll('[data-blank]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.blank)===studioState.blank)));
  document.querySelectorAll('[data-glaze]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.glaze===studioState.glaze)));
  document.querySelectorAll('[data-motif]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.motif===studioState.motif)));
  $('pattern-color').value=studioState.patternColor;$('inscription').value=studioState.inscription;$('handles-toggle').checked=!!studioState.handles;$('char-count').textContent=`${Array.from(studioState.inscription).length} / 10`;
- $('summary-shape').textContent=$('inspector-shape').textContent=studioNames[studioState.blank];$('summary-glaze').textContent=$('inspector-glaze').textContent=glazes.find(x=>x.id===studioState.glaze)?.name||'';$('summary-motif').textContent=$('inspector-motif').textContent=motifs.find(x=>x[0]===studioState.motif)?.[1]||'素面';$('inspector-handles').textContent=studioState.handles?'已添加':'未添加';$('current-vessel-thumb').src=blankImage(studioState.blank);
+ $('summary-shape').textContent=$('inspector-shape').textContent=currentStudioShapeName();$('summary-glaze').textContent=$('inspector-glaze').textContent=glazes.find(x=>x.id===studioState.glaze)?.name||'';$('summary-motif').textContent=$('inspector-motif').textContent=motifs.find(x=>x[0]===studioState.motif)?.[1]||'素面';$('inspector-handles').textContent=studioState.handles?'已添加':'未添加';$('current-vessel-thumb').src=currentBlankImage();
 }
 function updateShape(key,value){
  studioState.shape[key]=Number(value);
@@ -2570,7 +2605,7 @@ function renderMotifOptions(category='recommended'){
 }
 function buildWorkshopControls(){
  bindFinish();
- const blank=$('blank-options');studioNames.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='blank-option';b.dataset.blank=i;b.textContent=name;const sample=document.createElement('img');sample.src=blankImage(i);sample.loading="lazy";sample.alt='';b.prepend(sample);b.setAttribute('aria-pressed',String(i===studioState.blank));b.addEventListener('click',()=>{studioState.blank=i;frontOfForm();studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};document.querySelectorAll('[data-shape]').forEach(r=>{r.value=1;$(`shape-${r.dataset.shape}-value`).textContent='100%'});studioState.handles=!!studioForms[i].twin;$('handles-toggle').checked=studioState.handles;showStudioKnowledge('shape',name);updateStudio();renderSimilar()});blank.append(b)});
+ const blank=$('blank-options');studioNames.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.className='blank-option';b.dataset.blank=i;b.textContent=name;const sample=document.createElement('img');sample.src=blankImage(i);sample.loading="lazy";sample.alt='';b.prepend(sample);b.setAttribute('aria-pressed',String(i===studioState.blank));b.addEventListener('click',()=>{studioState.blank=i;studioState.referenceIndex=null;frontOfForm();studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};document.querySelectorAll('[data-shape]').forEach(r=>{r.value=1;$(`shape-${r.dataset.shape}-value`).textContent='100%'});studioState.handles=!!studioForms[i].twin;$('handles-toggle').checked=studioState.handles;showStudioKnowledge('shape',name);updateStudio();renderSimilar()});blank.append(b)});
  const controls=$('inspector-ranges');for(const [label,key,min,max] of shapeLabels){const box=document.createElement('div');box.className='range-control';box.innerHTML=`<label for="shape-${key}"><span>${label}</span><output id="shape-${key}-value">100%</output></label><input id="shape-${key}" data-shape="${key}" type="range" min="${min}" max="${max}" step="0.01" value="1" aria-label="${label}">`;controls.append(box);box.querySelector('input').addEventListener('input',e=>updateShape(key,e.target.value))}
  const gl=$('glaze-options');for(const item of glazes){const b=document.createElement('button');b.type='button';b.className='choice-button';b.dataset.glaze=item.id;b.setAttribute('aria-pressed',String(item.id===studioState.glaze));b.innerHTML=`<span class="swatch" style="background:${item.color}"></span>${item.name}`;b.addEventListener('click',()=>{studioState.glaze=item.id;showStudioKnowledge('glaze',item.id);updateStudio('texture')});gl.append(b)}
  renderMotifOptions('recommended');document.querySelectorAll('[data-motif-category]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-motif-category]').forEach(item=>{item.classList.toggle('active',item===tab);item.setAttribute('aria-pressed',String(item===tab))});renderMotifOptions(tab.dataset.motifCategory)}))
@@ -2628,7 +2663,7 @@ function returnToPorcelainHall(){
 }
 let currentInspirationIndex=null,studioFirstOpenSignature=null,studioLastAppliedSignature=null;
 function studioDesignSignature(){
- return JSON.stringify({blank:studioState.blank,shape:studioState.shape,glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images,handles:studioState.handles,finish:studioState.finish});
+ return JSON.stringify({blank:studioState.blank,referenceIndex:studioState.referenceIndex,shape:studioState.shape,glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images,handles:studioState.handles,finish:studioState.finish});
 }
 function presetForPorcelain(index){
  const item=porcelain[index];
@@ -2675,7 +2710,7 @@ function applyPorcelainInspiration(index){
  if(baseline&&current!==baseline&&!window.confirm('当前作品已有修改。套用新灵感会重设器型、轮廓、釉色和纹样，保留你的落款文字与自选图片。要继续吗？'))return;
  editSaved=null;$('artwork-name').value=preset.item.name;$('save-status').textContent='';
  currentInspirationIndex=index;selected=preset.item;updateGalleryPalette(selected.id);
- studioState.blank=preset.blank;studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};studioState.glaze=preset.glaze;studioState.motif=preset.motif;studioState.patternColor=preset.patternColor;studioState.handles=!!studioForms[preset.blank].twin;studioState.finish=normalizeFinish(defaultFinish(),studioForms[preset.blank]);frontOfForm();
+ studioState.blank=preset.blank;studioState.referenceIndex=index;studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};studioState.glaze=preset.glaze;studioState.motif=preset.motif;studioState.patternColor=preset.patternColor;studioState.handles=!!studioForms[preset.blank].twin||!!preset.model.handles;studioState.finish=normalizeFinish(defaultFinish(),studioForms[preset.blank]);frontOfForm();
  $('studio-inspiration').hidden=false;$('studio-inspiration-title').textContent=preset.item.name;$('studio-inspiration-era').textContent=preset.model.era;
  document.querySelectorAll('[data-shape]').forEach(input=>{input.value='1';$(`shape-${input.dataset.shape}-value`).textContent='100%'});
  $('handles-toggle').checked=studioState.handles;renderMotifOptions(document.querySelector('[data-motif-category].active')?.dataset.motifCategory||'recommended');syncFinish();
@@ -2701,7 +2736,7 @@ function setStudioVisible(show,initial=false){
  else{detail.hidden=false;cover.hidden=current>=0;if(!initial){window.scrollTo(0,0);$('workshop-open').focus({preventScroll:true});}cancelAnimationFrame(studioDraw);studioDraw=0;if(current>=0){resize();schedule()}}
 }
 let activePosterItem=null;
-function editSavedArtwork(item){Object.assign(studioState,JSON.parse(JSON.stringify(item.state)),{finish:normalizeFinish(item.state.finish,studioForms[item.state.blank])});frontOfForm();loadImageLayers(studioState.images||(item.state.imageData?[{id:`legacy-${Date.now()}`,data:item.state.imageData,size:.5,shape:'original',opacity:.88,x:.5,y:.5}]:[]));$('handles-toggle').checked=!!studioState.handles;editSaved=item.id;$('studio-inspiration').hidden=true;currentInspirationIndex=null;$('artwork-name').value=item.name;renderSimilar();document.querySelectorAll('[data-shape]').forEach(r=>{r.value=studioState.shape[r.dataset.shape];$(`shape-${r.dataset.shape}-value`).textContent=Math.round(r.value*100)+'%'});setStudioVisible(true)}
+function editSavedArtwork(item){Object.assign(studioState,JSON.parse(JSON.stringify(item.state)),{referenceIndex:Number.isInteger(item.state.referenceIndex)?item.state.referenceIndex:null,finish:normalizeFinish(item.state.finish,studioForms[item.state.blank])});frontOfForm();loadImageLayers(studioState.images||(item.state.imageData?[{id:`legacy-${Date.now()}`,data:item.state.imageData,size:.5,shape:'original',opacity:.88,x:.5,y:.5}]:[]));$('handles-toggle').checked=!!studioState.handles;editSaved=item.id;$('studio-inspiration').hidden=true;currentInspirationIndex=null;$('artwork-name').value=item.name;renderSimilar();document.querySelectorAll('[data-shape]').forEach(r=>{r.value=studioState.shape[r.dataset.shape];$(`shape-${r.dataset.shape}-value`).textContent=Math.round(r.value*100)+'%'});setStudioVisible(true)}
 function openSavedPoster(item){activePosterItem=item;$('poster-title').textContent=`${item.name} · 个人藏品海报`;drawCollectionPoster(item,false);if(!$('poster-dialog').open)$('poster-dialog').showModal()}
 function drawCollectionPoster(item,download=false){
  const canvas=$('poster-canvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=item.state||{},glaze=glazes.find(x=>x.id===s.glaze)||glazes[0],motif=s.images?.length?`自选纹样 ${s.images.length} 张`:motifs.find(x=>x[0]===s.motif)?.[1]||'素面',shape=studioNames[s.blank]||'定制器物';
@@ -2744,7 +2779,7 @@ function saveArtwork(){
  if(!studioRenderer||!studioReady||(studioState.motif!=='none'&&!motifMasks.has(studioState.motif))){$('save-status').textContent='等待 3D 预览载入后再保存。';return}
  refreshStudio();
  const thumb=document.createElement('canvas');thumb.width=500;thumb.height=560;const g=thumb.getContext('2d');g.fillStyle='#eee5d0';g.fillRect(0,0,thumb.width,thumb.height);const scale=Math.min(460/studioCanvas.width,520/studioCanvas.height),w=studioCanvas.width*scale,h=studioCanvas.height*scale;g.drawImage(studioCanvas,(thumb.width-w)/2,(thumb.height-h)/2,w,h);
- const preview=thumb.toDataURL('image/jpeg',.76),state={blank:studioState.blank,shape:{...studioState.shape},glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images.map(layer=>({...layer})),handles:studioState.handles,finish:{...studioState.finish}};
+ const preview=thumb.toDataURL('image/jpeg',.76),state={blank:studioState.blank,referenceIndex:studioState.referenceIndex,shape:{...studioState.shape},glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images.map(layer=>({...layer})),handles:studioState.handles,finish:{...studioState.finish}};
   const item={id:editSaved||`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:$('artwork-name').value.trim()||studioState.inscription||`我的${studioNames[studioState.blank]}`,state,preview,estimate:artworkEstimate()};
  try{let items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');items=items.filter(x=>x.id!==item.id);items.unshift(item);items=items.slice(0,24);localStorage.setItem('porcelain-studio-v1',JSON.stringify(items));editSaved=item.id;$('artwork-name').value=item.name;$('save-status').textContent='作品已保存在这台设备上。';loadSavedWorks()}catch{$('save-status').textContent='浏览器储存空间不足，请删除部分作品后再保存。'}
 }
