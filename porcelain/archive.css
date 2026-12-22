@@ -167,3 +167,14 @@ body:has(#cover[hidden]):not(:has(.workshop:not([hidden]))) .page { width:min(13
   h1.reel-mask { font-size:min(27px,7vw) }
   .reel-mask.reel-label { letter-spacing:.11em }
 }
+
+#reel-time b.item-tick { height:5px; opacity:.32 }
+#reel-time b.period-tick { height:15px; opacity:.95 }
+#reel-time span.era-mark { top:25px; z-index:1; width:max-content; max-width:150px; color:#263d83; font:600 9px/1.2 var(--reel-font); letter-spacing:0; white-space:nowrap; text-transform:none }
+#reel-time span.era-mark.at-start { transform:none }
+#reel-time span.era-mark.at-end { transform:translateX(-100%) }
+@media(max-width:767px) {
+  #reel-time span.era-mark { top:24px; max-width:56px; overflow:hidden; font-size:8px; text-overflow:clip }
+  #reel-time span.era-mark.at-start { text-align:left }
+  #reel-time span.era-mark.at-end { text-align:right }
+}

@@ -49,6 +49,24 @@
     const era=model.era.replace(/类型$/,'');
     return {index,title,latin,name,era,kind};
   });
+  const representativeYears={
+    0:1200,1:1050,2:1320,3:1390,4:1465,5:1590,6:1100,7:1150,8:1250,9:1200,10:1080,11:1250,
+    12:1080,13:1650,14:1250,15:1350,16:1550,17:1700,18:1430,19:1700,20:1690,21:1750,22:1750,
+    23:1750,24:1400,25:1600,26:1600,27:1415,28:1740,29:1750,30:1800,31:1780,32:1600,33:1800,
+    34:900,35:1600,36:1750,37:1600,38:1800,39:1750,40:1750,41:1750
+  };
+  reels.forEach((item,slot)=>{item.artworkSlot=slot;item.year=representativeYears[item.index]||1500});
+  reels.sort((a,b)=>a.year-b.year||a.index-b.index);
+  const timelineStart=618,timelineEnd=1912;
+  const timelinePosition=year=>Math.max(0,Math.min(1,(year-timelineStart)/(timelineEnd-timelineStart)));
+  const timelineMarks=[
+    {year:618,label:'唐 618'},
+    {year:960,label:'宋 960'},
+    {year:1271,label:'元 1271'},
+    {year:1368,label:'明 1368'},
+    {year:1644,label:'清 1644'},
+    {year:1912,label:'近代 1912'}
+  ];
   const root=$('archive'), shelf=$('reel-shelf'), stage=$('reel-stage'), play=$('reel-play');
   const ruler=$('reel-time'), pointer=$('reel-pointer');
   const menu=$('reel-menu'), links=$('reel-links');
@@ -64,8 +82,9 @@
     el.setAttribute('aria-label',`第 ${String(v+1).padStart(2,'0')} 卷，${reels[v].name}，按回车打开介绍`);
     el.innerHTML='<div class="reel-sp"></div><div class="reel-cv"></div>';
     const [sp,cv]=el.children;
-    sp.style.backgroundPosition=i/(N-1)*100+'% 0';
-    cv.style.backgroundPosition=i%6/5*100+'% '+Math.floor(i/6)/6*100+'%';
+    const artworkSlot=reels[i].artworkSlot;
+    sp.style.backgroundPosition=artworkSlot/(N-1)*100+'% 0';
+    cv.style.backgroundPosition=artworkSlot%6/5*100+'% '+Math.floor(artworkSlot/6)/6*100+'%';
     stage.append(el);
     return {el,sp,cv,lift:0};
   });
@@ -73,19 +92,25 @@
   const pickers=document.querySelectorAll('.reel-picker select');
   const counter=$('reel-number'),footer=root.querySelector('footer span');
   const dot=ruler.querySelector('i');
-  ruler.setAttribute('aria-valuemax',N);
-  reels.forEach((item,i)=>{
+  ruler.setAttribute('aria-valuemin',timelineStart);
+  ruler.setAttribute('aria-valuemax',timelineEnd);
+  reels.forEach((item)=>{
     const tick=document.createElement('b');
-    tick.style.left=i/(N-1)*100+'%';
+    tick.className='item-tick';
+    tick.style.left=timelinePosition(item.year)*100+'%';
+    tick.title=item.name+' · 约'+item.year+'年';
     ruler.append(tick);
-    if(i===0||i===N-1||((i+1)%5===0 && i<N-3)){
-      tick.className='major';
-      const label=document.createElement('span');
-      if(i && i<N-1 && (i+1)%10)label.className='minor-label';
-      label.textContent=number(i);
-      label.style.left=tick.style.left;
-      ruler.append(label);
-    }
+  });
+  timelineMarks.forEach((mark,index)=>{
+    const tick=document.createElement('b');tick.className='major period-tick';
+    tick.style.left=timelinePosition(mark.year)*100+'%';tick.title=mark.label;ruler.append(tick);
+    const label=document.createElement('span');label.className='era-mark';label.textContent=mark.label;
+    label.style.left=timelinePosition(mark.year)*100+'%';
+    if(index===0)label.classList.add('at-start');
+    if(index===timelineMarks.length-1)label.classList.add('at-end');
+    ruler.append(label);
+  });
+  reels.forEach((item,i)=>{
     for(const select of pickers)select.add(new Option(number(i)+'　'+item.name,i));
   });
   for(const select of pickers)select.onchange=()=>{
@@ -126,8 +151,8 @@
     });
     play.setAttribute('aria-label','打开'+item.name+'封面');
     root.querySelector('.reel-caption h1').setAttribute('aria-label',item.name+'，按回车打开介绍');
-    ruler.setAttribute('aria-valuenow',i+1);
-    ruler.setAttribute('aria-valuetext',item.era+' '+item.name);
+    ruler.setAttribute('aria-valuenow',item.year);
+    ruler.setAttribute('aria-valuetext',item.era+'，约'+item.year+'年，'+item.name);
     counter.textContent=footer.dataset.count=number(i)+' / '+N;
     for(const select of pickers)select.value=i;
     active=i;
@@ -177,8 +202,7 @@
       t.sp.style.setProperty('--shade','0');
       t.cv.style.setProperty('--shade',(1-o)*.38);
     });
-    const position=Math.max(0,Math.min(N-1,i+s-Math.round(s)));
-    dot.style.left=position/(N-1)*100+'%';
+    dot.style.left=timelinePosition(reels[i].year)*100+'%';
     play.style.transform='scale('+smooth(Math.max(0,1-delta*3))+')';
     if(mx!=null){
       cx=damp(cx,mx,16,.1);cyPointer=damp(cyPointer,my,16,.1);
@@ -226,7 +250,9 @@
   function slide(e){
     if(scrub!==e.pointerId)return;
     const {left,width}=ruler.getBoundingClientRect();
-    const i=Math.round(Math.max(0,Math.min(1,(e.clientX-left)/width))*(N-1));
+    const fraction=Math.max(0,Math.min(1,(e.clientX-left)/width));
+    const year=timelineStart+fraction*(timelineEnd-timelineStart);
+    let i=0;for(let n=1;n<N;n++)if(Math.abs(reels[n].year-year)<Math.abs(reels[i].year-year))i=n;
     seek(i);
   }
   ruler.onpointerdown=e=>{

@@ -966,7 +966,7 @@
   .firing-history-list button span:last-child { color:#8f877b; white-space:nowrap; }
   @media(max-width:700px) { .firing-head { padding:17px 16px 13px; } .firing-head-actions { align-items:center; gap:7px; } .firing-head-actions .undo-button { min-width:112px; min-height:42px; padding:8px 9px; font-size:11px; }.firing-layout { grid-template-columns:1fr; padding:14px 16px 20px; gap:12px; }.firing-visual { min-height:36svh; }.firing-controls,.firing-result { padding:14px; }.fired-versions-section { padding:13px; }.fired-versions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.fired-version-info { padding:8px; }.fired-version-card button { width:calc(100% - 16px); margin:2px 8px 8px; padding-inline:5px; font-size:11px; } }
 </style>
-  <link rel="stylesheet" href="archive.css?v=48">
+  <link rel="stylesheet" href="archive.css?v=49">
 <script>
 (()=>{
  let done=false;
@@ -1013,8 +1013,8 @@
           <div class="reel-mask reel-era"></div>
           <button class="reel-arrow" type="button" aria-label="下一件"><svg viewBox="0 0 24 12"><path d="M6 1L1 6l5 5M1 6h23"/></svg></button>
         </div>
-        <div id="reel-time" role="slider" tabindex="0" aria-label="按卷号切换瓷器" aria-valuemin="1" aria-valuemax="42" title="点击或拖动，按卷号浏览"><i></i></div>
-        <p class="reel-time-help">时间轴数字对应卡牌编号　·　拖动圆点可快速切换</p>
+        <div id="reel-time" role="slider" tabindex="0" aria-label="按历史年代切换瓷器" aria-valuemin="618" aria-valuemax="1912" title="点击或拖动，按历史年代浏览"><i></i></div>
+        <p class="reel-time-help">历史年代参考定位　·　由早到近现代排列，拖动圆点浏览</p>
         <div class="reel-make-row"><span id="reel-make-label" aria-live="polite">正在选择一件瓷器</span><button id="reel-make" type="button">以此瓷器为灵感制作 ↓</button></div>
         <footer class="reel-label"><span>© 中国瓷色 · Porcelain Archive</span><span>左右拖动 · 点击封面</span></footer>
         <div id="reel-pointer" aria-hidden="true"><span>OPEN<br>展开</span></div>
@@ -3288,6 +3288,6 @@ setStudioVisible(false,true);
     }
     window.__ceramicLoading.hide();
   </script>
-  <script src="archive.js?v=48"></script>
+  <script src="archive.js?v=49"></script>
 </body>
 </html>
