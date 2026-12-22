@@ -652,9 +652,8 @@
   .comparison-pane header strong{font-size:16px;font-weight:500}
   .comparison-pane header span{font-size:12px;color:#88795f}
   #comparison-mine-slot,#comparison-reference-slot{height:clamp(300px,48vw,500px);position:relative;background:radial-gradient(ellipse at 50% 45%,#fffdf8,#e6dfd3 76%)}
-  .comparison-pane .studio-stage,.comparison-pane .vessel-stage{height:100%!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;position:absolute!important;inset:0!important}
-  .comparison-pane .studio-stage .stage-caption{pointer-events:none}
-  .comparison-pane #studio-canvas,.comparison-pane #vessel-canvas,.comparison-pane #studio-fallback,.comparison-pane #webgl-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+  .comparison-pane canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+  .comparison-pane canvas:active{cursor:grabbing}
   .comparison-pane #studio-canvas:active,.comparison-pane #vessel-canvas:active{cursor:grabbing}
   .comparison-hint{margin:12px 2px 20px;color:#766850;text-align:center;font-size:13px}
   .comparison-toolbar{display:flex;justify-content:center;gap:10px;margin:0 0 8px}
@@ -933,8 +932,8 @@
     <section class="comparison-board" id="comparison-board" hidden aria-label="作品与标准器物对照">
       <div class="comparison-toolbar"><button type="button" id="comparison-auto" aria-pressed="true">暂停联动自转</button><button type="button" id="comparison-reset">重置视角</button></div>
       <div class="comparison-pair">
-        <article class="comparison-pane"><header><strong>我的作品</strong><span id="comparison-mine-label">按当前定制方案</span></header><div id="comparison-mine-slot"></div></article>
-        <article class="comparison-pane"><header><strong>传世名器</strong><span id="comparison-reference-label"></span></header><div id="comparison-reference-slot"></div></article>
+        <article class="comparison-pane"><header><strong>我的作品</strong><span id="comparison-mine-label">按当前定制方案</span></header><div id="comparison-mine-slot"><canvas id="comparison-mine-canvas" aria-label="当前设计的对照模型"></canvas></div></article>
+        <article class="comparison-pane"><header><strong>传世名器</strong><span id="comparison-reference-label"></span></header><div id="comparison-reference-slot"><canvas id="comparison-reference-canvas" aria-label="标准器物模型"></canvas></div></article>
       </div>
       <p class="comparison-hint">拖动任一器物，两侧同步旋转。滚轮可同步缩放，触屏也可直接拖动。</p>
       <div id="comparison-differences"></div>
@@ -2613,7 +2612,7 @@ function updateStudio(change="all"){
  const loading=$('studio-loading');if(loading){loading.classList.remove('failed');loading.hidden=false;loading.querySelector('span').textContent='正在加载，请耐心等待…';}
  try{
    if(!studioRenderer){const gl=studioCanvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});if(!gl||gl.isContextLost())throw Error('WebGL unavailable');studioRenderer=createRenderer(gl)}
-studioResize();studioReady=true;studioCanvas.style.visibility='visible';refreshStudio();requestStudioDraw();if(comparisonActive){comparisonMineReady=true;drawComparison()}if(loading)loading.hidden=true;if(studioReady)$('save-status').textContent='3D 预览已就绪，可拖动旋转。';
+studioResize();studioReady=true;studioCanvas.style.visibility='visible';refreshStudio();requestStudioDraw();if(comparisonActive&&comparisonMineRenderer){const comparisonModel=shapedProfile();comparisonMineRenderer.setShape(comparisonModel);comparisonMineRenderer.setFinish(comparisonModel);comparisonMineRenderer.setTexture(comparisonModel,customTexture());comparisonMineReady=true;drawComparison()}if(loading)loading.hidden=true;if(studioReady)$('save-status').textContent='3D 预览已就绪，可拖动旋转。';
  }catch(err){studioReady=false;studioFallback.src=currentBlankImage();studioFallback.hidden=false;studioCanvas.style.visibility='hidden';if(loading){loading.hidden=false;loading.querySelector('span').textContent='暂时无法显示 3D，已显示素坯。请检查 WebGL 支持后重试。';loading.classList.add('failed');} $('save-status').textContent='3D 暂不可用，请检查浏览器硬件加速设置。';if(err.message!=='WebGL unavailable')console.error(err)}
  shapeLabels.forEach(([name,key])=>{const output=$(`shape-${key}-value`);if(output)output.textContent=Math.round(studioState.shape[key]*100)+'%'});
  document.querySelectorAll('[data-blank]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.blank)===studioState.blank)));
@@ -2838,27 +2837,24 @@ document.querySelectorAll('[data-shape]').forEach(r=>r.addEventListener('input',
 
 updateArtworkEstimate();
 $('save-work-top').addEventListener('click',saveArtwork);$('download-work').addEventListener('click',downloadArtwork);$('workshop-open').addEventListener('click',()=>{if(comparisonMode){returnToPorcelainHall();return}detailReturnToStudio=false;$('recommendation-return').hidden=true;if(currentInspirationIndex!==null)applyPorcelainInspiration(currentInspirationIndex);else setStudioVisible(true)});$('detail-workshop-open').addEventListener('click',()=>{detailReturnToStudio=false;$('recommendation-return').hidden=true;applyPorcelainInspiration(current>=0?current:currentInspirationIndex)});$('workshop-back').addEventListener('click',returnToPorcelainHall);window.addEventListener('resize',studioResize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestStudioDraw()});
-let comparisonActive=false,comparisonFrame=0,comparisonLeftOrigin=null,comparisonRightOrigin=null,comparisonMineReady=false;
+let comparisonActive=false,comparisonFrame=0,comparisonMineRenderer=null,comparisonReferenceRenderer=null,comparisonMineReady=false,comparisonReferenceReady=false;
 let comparisonYaw=0,comparisonPitch=0,comparisonZoom=1,comparisonPaused=false,comparisonLast=0,comparisonPointers=new Map();
 const comparisonBoard=$('comparison-board'),comparisonDiffs=$('comparison-differences');
 function restoreComparisonStages(){
- if(comparisonLeftOrigin){comparisonLeftOrigin.parent.insertBefore(document.querySelector('.studio-stage'),comparisonLeftOrigin.next&&comparisonLeftOrigin.next.parentNode===comparisonLeftOrigin.parent?comparisonLeftOrigin.next:null);comparisonLeftOrigin=null}
- if(comparisonRightOrigin){comparisonRightOrigin.parent.insertBefore(document.querySelector('.vessel-stage'),comparisonRightOrigin.next&&comparisonRightOrigin.next.parentNode===comparisonRightOrigin.parent?comparisonRightOrigin.next:null);comparisonRightOrigin=null}
  if(comparisonDiffs&&$('design-comparison').parentElement!==$('overview'))$('overview').append($('design-comparison'));
  comparisonBoard.hidden=true;
 }
 function endComparison(){
- generation++;ready=false;comparisonActive=false;cancelAnimationFrame(comparisonFrame);comparisonFrame=0;comparisonPointers.clear();restoreComparisonStages();
+ comparisonActive=false;cancelAnimationFrame(comparisonFrame);comparisonFrame=0;comparisonPointers.clear();restoreComparisonStages();
  document.body.classList.remove('comparison-mode');detail.classList.remove('comparison-active');
 }
 function resizeComparisonCanvas(target){const r=target.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.6),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(target.width!==w||target.height!==h){target.width=w;target.height=h}}
 function drawComparison(){
  if(!comparisonActive)return;
- const mine=document.querySelector('.comparison-pane #studio-canvas'),standard=document.querySelector('.comparison-pane #vessel-canvas');
- if(!mine||!standard)return;
+ const mine=$('comparison-mine-canvas'),standard=$('comparison-reference-canvas');
  resizeComparisonCanvas(mine);resizeComparisonCanvas(standard);
- if(studioRenderer&&studioReady&&comparisonMineReady)studioRenderer.draw(comparisonYaw,comparisonPitch,comparisonZoom,mine)
- if(renderer&&ready)renderer.draw(comparisonYaw,comparisonPitch,comparisonZoom,standard,centerX,centerY);
+ if(comparisonMineRenderer&&comparisonMineReady)comparisonMineRenderer.draw(comparisonYaw,comparisonPitch,comparisonZoom,mine);
+ if(comparisonReferenceRenderer&&comparisonReferenceReady)comparisonReferenceRenderer.draw(comparisonYaw,comparisonPitch,comparisonZoom,standard,centerX,centerY);
 }
 function comparisonTick(time){comparisonFrame=0;if(!comparisonActive||document.hidden)return;if(!comparisonPaused&&!comparisonPointers.size&&time>comparisonLast)comparisonYaw+=Math.min(.05,(time-comparisonLast)*.001)*.22;comparisonLast=time;drawComparison();if(!comparisonPaused)comparisonFrame=requestAnimationFrame(comparisonTick)}
 function scheduleComparison(){if(!comparisonFrame&&comparisonActive){comparisonLast=performance.now();comparisonFrame=requestAnimationFrame(comparisonTick)}}
@@ -2910,10 +2906,30 @@ function openSimilar(mode='view'){
   comparisonActive=true;comparisonPaused=motion.matches;$('comparison-auto').textContent=comparisonPaused?'开启联动自转':'暂停联动自转';$('comparison-auto').setAttribute('aria-pressed',String(!comparisonPaused));comparisonYaw=studioState.yaw;comparisonPitch=studioState.pitch;comparisonZoom=1;
   const artworkName=$('artwork-name').value.trim()||`我的${studioNames[studioState.blank]}`;
  $('comparison-reference-label').textContent=p.title+' · '+p.era;$('comparison-mine-label').textContent=studioNames[studioState.blank]+' · 当前设计';comparisonBoard.hidden=false;
- const studioStage=studioCanvas.parentElement,vesselStage=canvas.parentElement;comparisonLeftOrigin={parent:studioStage.parentElement,next:studioStage.nextSibling};comparisonRightOrigin={parent:vesselStage.parentElement,next:vesselStage.nextSibling};$('comparison-mine-slot').append(studioStage);$('comparison-reference-slot').append(vesselStage);
- comparisonMineReady=!!(studioRenderer&&studioReady);if(comparisonMineReady){const mineModel=shapedProfile();studioRenderer.setShape(mineModel);studioRenderer.setFinish(mineModel);studioRenderer.setTexture(mineModel,customTexture())}else{$('comparison-mine-label').textContent+=' · 暂无 3D 预览'}
-  loadModel(referenceIndex);
-  renderDifferencePanel(p,referenceIndex);comparisonPaused?drawComparison():scheduleComparison();
+ const mineCanvas=$('comparison-mine-canvas'),referenceCanvas=$('comparison-reference-canvas');
+ comparisonMineReady=false;comparisonReferenceReady=false;
+ try{
+   const mineGl=mineCanvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+   if(!mineGl||mineGl.isContextLost())throw Error('比较画布不可用');
+   comparisonMineRenderer=createRenderer(mineGl);
+   const mineModel=shapedProfile();
+   comparisonMineRenderer.setShape(mineModel);comparisonMineRenderer.setFinish(mineModel);comparisonMineRenderer.setTexture(mineModel,customTexture());
+   comparisonMineReady=true;
+ }catch(error){$('comparison-mine-label').textContent+=' · 3D 暂不可用'}
+ try{
+   const referenceGl=referenceCanvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+   if(!referenceGl||referenceGl.isContextLost())throw Error('比较画布不可用');
+   comparisonReferenceRenderer=createRenderer(referenceGl);
+   const referenceImage=new Image();
+   referenceImage.onload=()=>{
+     if(!comparisonActive)return;
+     comparisonReferenceRenderer.load(p,referenceImage);comparisonReferenceRenderer.setLight(window.ceramicLightMode||0);
+     comparisonReferenceReady=true;drawComparison();
+   };
+   referenceImage.onerror=()=>{$('comparison-reference-label').textContent+=' · 静态预览不可用'};
+   referenceImage.src=textures[referenceIndex];
+ }catch(error){$('comparison-reference-label').textContent+=' · 3D 暂不可用'}
+ renderDifferencePanel(p,referenceIndex);comparisonPaused?drawComparison():scheduleComparison();
   followup.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
 }
 $('finish-design').addEventListener('click',()=>openSimilar('view'));$('finish-design-side').addEventListener('click',()=>openSimilar('compare'));
