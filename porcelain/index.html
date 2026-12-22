@@ -194,6 +194,20 @@
 .studio .saved-card-delete { width:100%; margin-top:6px; color:#e5b9a0; font-size:12px; padding:5px; }
 .studio .saved-card-poster,.studio .saved-card-edit { width:100%; margin-top:6px; padding:7px 9px; font-size:12px; border:1px solid #806d4e; color:#dfd1b2; background:transparent; cursor:pointer; }
 .studio .saved-card-poster { color:#f1dfb1; border-color:#ad8d54; }
+.fired-versions-section { margin-top:14px; padding:17px; border:1px solid #a6b7d2; background:linear-gradient(135deg,#f4f7fc,#e9eef7); color:#202f4e; }
+.fired-versions-section[hidden] { display:none; }
+.fired-versions-section .group-heading h2 { margin:0; color:#20375f; font:500 20px/1.3 "Songti SC",serif; }
+.fired-versions-section .char-count { color:#425a82; font-weight:600; }
+.fired-versions-hint { margin:6px 0 0; color:#52627c; font-size:12px; line-height:1.6; }
+.fired-versions { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:14px; }
+.fired-version-empty { grid-column:1/-1; margin:2px 0 0; padding:13px; border:1px dashed #b6c3d6; color:#5b6b84; background:#f8faff; font-size:12px; }
+.fired-version-card { min-width:0; overflow:hidden; border:1px solid #c5d0e0; background:#fff; }
+.fired-version-card img { display:block; width:100%; aspect-ratio:1 / .88; object-fit:contain; background:#eee9df; }
+.fired-version-info { padding:10px 11px 8px; }
+.fired-version-info strong { display:block; overflow:hidden; color:#21365c; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.fired-version-info span { display:block; margin-top:4px; color:#586780; font-size:11px; line-height:1.5; }
+.fired-version-card button { width:calc(100% - 20px); min-height:36px; margin:2px 10px 10px; padding:7px 9px; border:1px solid #24477e; color:#fff; background:#31588f; font-size:12px; font-weight:600; cursor:pointer; }
+.fired-version-card button:hover,.fired-version-card button:focus-visible { background:#1d3b6d; }
 @media (max-height:850px) and (min-width:761px) {
   .workshop-head { margin:15px 0; }
   .workshop-head h1 { font-size:28px; }
@@ -872,9 +886,12 @@
   .recommendation-return button:focus-visible { outline:2px solid var(--studio-blue); outline-offset:2px; }
   .studio-actions #fire-current { margin-left:auto; min-height:40px; padding:8px 14px; border:1px solid #7f241c; border-radius:3px; color:#fff !important; background:#9b3026 !important; font-weight:700; cursor:pointer; box-shadow:0 3px 10px #7f241c30; }
   .studio-actions #fire-current:hover,.studio-actions #fire-current:focus-visible { color:#fff !important; background:#7f241c !important; border-color:#6d1f18; }
-  .undo-button { min-height:36px; padding:7px 12px; border:1px solid #31528a; border-radius:4px; color:#fff !important; background:#31528a !important; font:600 12px/1.2 Arial,"PingFang SC",sans-serif; cursor:pointer; }
-  .undo-button:hover,.undo-button:focus-visible { border-color:#1f386c; background:#1f386c !important; }
-  .undo-button:disabled { color:#8c96a8 !important; border-color:#cfd5df; background:#eef1f6 !important; cursor:not-allowed; opacity:1; }
+  .undo-button { flex:none; min-width:132px; min-height:44px; padding:9px 15px; border:2px solid #142c55; border-radius:5px; color:#fff !important; background:#24477e !important; font:700 13px/1.2 Arial,"PingFang SC",sans-serif; cursor:pointer; box-shadow:0 3px 0 #132849,0 5px 12px #142d6333; }
+  .undo-button::before { content:"↶"; display:inline-block; margin-right:6px; font-size:18px; line-height:0; vertical-align:-1px; }
+  .undo-button:hover,.undo-button:focus-visible { border-color:#102445; background:#173665 !important; box-shadow:0 3px 0 #0d1f3b,0 6px 14px #142d6340; }
+  .undo-button:focus-visible { outline:3px solid #9db9e8; outline-offset:3px; }
+  .undo-button:disabled { color:#4d5d78 !important; border-color:#8998af; background:#d5dce7 !important; cursor:not-allowed; box-shadow:none; }
+  .undo-button:disabled::before { color:#52637e; }
   .firing-dialog { scroll-margin-top:18px; }
   .firing-dialog { display:block; width:min(100%,980px); max-width:none; max-height:none; margin:24px auto 0; padding:0; overflow:hidden; border:1px solid #bdb4a4; color:#282b28; background:#f4f0e8; box-shadow:0 12px 34px #17140e18; }
   .firing-dialog::backdrop { background:#161714b8; backdrop-filter:blur(5px); }
@@ -939,7 +956,7 @@
   .firing-history-list button { display:flex; justify-content:space-between; gap:8px; width:100%; padding:8px 9px; border:1px solid #ddd6ca; color:#5e5a52; background:#f5f2eb; text-align:left; font-size:11px; cursor:pointer; }
   .firing-history-list button:hover,.firing-history-list button:focus-visible { border-color:#8c342b; background:#f0e5d2; }
   .firing-history-list button span:last-child { color:#8f877b; white-space:nowrap; }
-  @media(max-width:700px) { .firing-head { padding:17px 16px 13px; } .firing-head-actions { align-items:flex-start; } .firing-head-actions .undo-button { padding:6px 8px; font-size:11px; }.firing-layout { grid-template-columns:1fr; padding:14px 16px 20px; gap:12px; }.firing-visual { min-height:36svh; }.firing-controls,.firing-result { padding:14px; } }
+  @media(max-width:700px) { .firing-head { padding:17px 16px 13px; } .firing-head-actions { align-items:center; gap:7px; } .firing-head-actions .undo-button { min-width:112px; min-height:42px; padding:8px 9px; font-size:11px; }.firing-layout { grid-template-columns:1fr; padding:14px 16px 20px; gap:12px; }.firing-visual { min-height:36svh; }.firing-controls,.firing-result { padding:14px; }.fired-versions-section { padding:13px; }.fired-versions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.fired-version-info { padding:8px; }.fired-version-card button { width:calc(100% - 16px); margin:2px 8px 8px; padding-inline:5px; font-size:11px; } }
 </style>
   <link rel="stylesheet" href="archive.css?v=48">
 <script>
@@ -1166,6 +1183,7 @@
         </section>      </div>
     </section>
           <section class="saved-section"><div class="group-heading"><h2>我的作品</h2><span id="saved-count" class="char-count">0 件</span></div><p class="saved-hint">作品和上传图片保存在当前浏览器中。</p><div id="saved-works" class="saved-works"></div></section>
+          <section class="fired-versions-section" id="fired-versions-section" aria-labelledby="fired-versions-title"><div class="group-heading"><h2 id="fired-versions-title">已保存出窑版本</h2><span id="fired-versions-count" class="char-count">0 个版本</span></div><p class="fired-versions-hint">这里集中保存每次烧制后的结果，点击即可重新查看出窑前后对比。</p><div id="fired-versions" class="fired-versions"></div></section>
         </section>
         <aside class="studio-inspector" aria-label="作品属性与细节">
           <div class="inspector-heading"><span class="panel-kicker">YOUR PORCELAIN</span><h2>当前设计</h2><button type="button" class="more-button" id="inspector-settings" aria-label="调整器形，返回器形选择" title="返回器形选择并调整轮廓">调整器形</button></div>
@@ -2917,8 +2935,26 @@ function drawCollectionPoster(item,download=false){
   if(download){const a=document.createElement('a');a.download=`个人藏品海报-${item.name||'瓷作'}.png`;a.href=canvas.toDataURL('image/png');a.click()}
  });
 }
+function loadFiredWorks(items){
+ const section=$('fired-versions-section'),list=$('fired-versions'),count=$('fired-versions-count');if(!section||!list)return;
+ const records=[];for(const item of items){if(!Array.isArray(item.firingResults))continue;for(const record of item.firingResults){if(record?.preview)records.push({item,record})}}
+ records.sort((a,b)=>String(b.record.createdAt||'').localeCompare(String(a.record.createdAt||'')));
+ section.hidden=false;list.replaceChildren();if(count)count.textContent=records.length+' 个版本';if(!records.length){const empty=document.createElement('p');empty.className='fired-version-empty';empty.textContent='保存烧制结果后，会在这里集中显示每一次出窑版本。';list.append(empty);return;}
+ for(const {item,record} of records){
+  const card=document.createElement('article');card.className='fired-version-card';
+  const image=document.createElement('img');image.src=record.preview;image.alt=item.name+'的出窑版本';
+  const info=document.createElement('div');info.className='fired-version-info';
+  const title=document.createElement('strong');title.textContent=item.name||'未命名瓷作';
+  const recipe=record.recipe||{};const glaze=firingGlazeNames[recipe.glaze]||'沿用当前釉色';
+  const meta=document.createElement('span');const date=record.createdAt?new Date(record.createdAt).toLocaleDateString('zh-CN',{year:'numeric',month:'short',day:'numeric'}):'已保存';meta.textContent=glaze+' · '+(recipe.temperature||'—')+'℃ · '+date;
+  info.append(title,meta);
+  const open=document.createElement('button');open.type='button';open.textContent='查看出窑结果';open.addEventListener('click',()=>openSavedFiring(item,record));
+  card.append(image,info,open);list.append(card);
+ }
+}
 function loadSavedWorks(){
  let items=[];try{items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');if(!Array.isArray(items))items=[]}catch{}
+ loadFiredWorks(items);
  const list=$('saved-works');list.replaceChildren();$('saved-count').textContent=`${items.length} 件`;
  if(!items.length){const e=document.createElement('p');e.className='saved-empty';e.textContent='你的第一件作品，会陈列在这里。';list.append(e);return}
  for(const item of items){
