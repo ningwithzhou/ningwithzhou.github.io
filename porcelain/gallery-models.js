@@ -250,7 +250,8 @@ function sculpt(p){
   let extent=0;
   function part(x,y,z,a,b,c,rotate=0,power=1,paint=false,kind=0){
     const rows=24,cols=48,start=verts.length/10,C=Math.cos(rotate),S=Math.sin(rotate);
-    const signed=v=>Math.sign(v)*Math.pow(Math.abs(v),power);
+    // Fractional powers amplify trig roundoff at the poles and seam.
+    const signed=v=>Math.abs(v)<1e-12?0:Math.sign(v)*Math.pow(Math.abs(v),power);
     for(let j=0;j<=rows;j++){
       const t=Math.PI*j/rows;
       for(let i=0;i<=cols;i++){
