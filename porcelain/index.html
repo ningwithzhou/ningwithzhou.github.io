@@ -210,6 +210,8 @@
 .fired-version-info span { display:block; margin-top:4px; color:#586780; font-size:11px; line-height:1.5; }
 .fired-version-card button { width:calc(100% - 20px); min-height:36px; margin:2px 10px 10px; padding:7px 9px; border:1px solid #24477e; color:#fff; background:#31588f; font-size:12px; font-weight:600; cursor:pointer; }
 .fired-version-card button:hover,.fired-version-card button:focus-visible { background:#1d3b6d; }
+.fired-version-card .fired-version-delete { min-height:32px; margin-top:-4px; border-color:#b7a99b; color:#665f57; background:#fffdfa; font-size:11px; font-weight:500; }
+.fired-version-card .fired-version-delete:hover,.fired-version-card .fired-version-delete:focus-visible { border-color:#9b5b4e; color:#8c473d; background:#f8eee9; }
 @media (max-height:850px) and (min-width:761px) {
   .workshop-head { margin:15px 0; }
   .workshop-head h1 { font-size:28px; }
@@ -2957,7 +2959,27 @@ function loadFiredWorks(items){
   const meta=document.createElement('span');const date=record.createdAt?new Date(record.createdAt).toLocaleDateString('zh-CN',{year:'numeric',month:'short',day:'numeric'}):'已保存';meta.textContent=glaze+' · '+(recipe.temperature||'—')+'℃ · '+date;
   info.append(title,meta);
   const open=document.createElement('button');open.type='button';open.textContent='查看出窑结果';open.addEventListener('click',()=>openSavedFiring(item,record));
-  card.append(image,info,open);list.append(card);
+  const remove=document.createElement('button');remove.type='button';remove.className='fired-version-delete';remove.textContent='删除版本';remove.setAttribute('aria-label',`删除${item.name||'未命名瓷作'}的${record.resultLabel||'出窑版本'}`);remove.addEventListener('click',()=>deleteFiredVersion(item.id,record.id));
+  card.append(image,info,open,remove);list.append(card);
+ }
+}
+function deleteFiredVersion(itemId,recordId){
+ try{
+  const items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');
+  if(!Array.isArray(items))throw Error('无效的作品数据');
+  const item=items.find(x=>x.id===itemId);
+  if(!item)return;
+  if(Array.isArray(item.firingResults)){
+   item.firingResults=item.firingResults.filter(record=>record?.id!==recordId);
+   if(item.firingResults.length)item.firedPreview=item.firingResults[0].preview;
+   else {delete item.firingResults;delete item.firedPreview;}
+  }else if(String(recordId).startsWith('legacy-')) delete item.firedPreview;
+  localStorage.setItem('porcelain-studio-v1',JSON.stringify(items));
+  $('save-status').textContent='已删除一个出窑版本。';
+  loadSavedWorks();
+ }catch(error){
+  console.error(error);
+  $('save-status').textContent='删除失败，请稍后重试。';
  }
 }
 function loadSavedWorks(){
