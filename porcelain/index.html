@@ -1189,6 +1189,29 @@ function lathe(p) {
       const nx=vertices[i+3]/radial,ny=vertices[i+4]/vertical,nz=vertices[i+5]/radial,n=Math.hypot(nx,ny,nz)||1;
       vertices[i+3]=nx/n;vertices[i+4]=ny/n;vertices[i+5]=nz/n;
     }
+    // Sculptural pieces do not share the lathe UV layout. Give every custom
+    // sculpture its own downward-facing seal plate so the maker's mark stays
+    // on the underside instead of being projected onto the body.
+    if(p.studioCustom){
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,minZ=Infinity,maxZ=-Infinity;
+      for(let i=0;i<vertices.length;i+=stride){
+        minX=Math.min(minX,vertices[i]);maxX=Math.max(maxX,vertices[i]);
+        minY=Math.min(minY,vertices[i+1]);minZ=Math.min(minZ,vertices[i+2]);maxZ=Math.max(maxZ,vertices[i+2]);
+      }
+      const plate=Math.max(.055,Math.min((maxX-minX)*.22,(maxZ-minZ)*.34,.32));
+      const y=minY-.002,base=vertices.length/stride,uv0=.875,uv1=.957,vt0=.459,vt1=.541;
+      const sealVertices=new Float32Array([
+        -plate/2,y,-plate/2,0,-1,0,uv0,vt0,0,0,
+         plate/2,y,-plate/2,0,-1,0,uv1,vt0,0,0,
+         plate/2,y, plate/2,0,-1,0,uv1,vt1,0,0,
+        -plate/2,y, plate/2,0,-1,0,uv0,vt1,0,0
+      ]);
+      const sealIndices=new Uint16Array([0,1,2,0,2,3]);
+      const mergedVertices=new Float32Array(vertices.length+sealVertices.length);mergedVertices.set(vertices);mergedVertices.set(sealVertices,vertices.length);
+      const mergedIndices=new Uint16Array(mesh.indices.length+sealIndices.length);mergedIndices.set(mesh.indices);
+      for(let i=0;i<sealIndices.length;i++)mergedIndices[mesh.indices.length+i]=sealIndices[i]+base;
+      mesh.vertices=vertices=mergedVertices;mesh.indices=mergedIndices;
+    }
     mesh.rings=mesh.rings.map(([r,y])=>[r*radialAt(y),mid+(y-mid)*shape.height]);
     mesh.width*=Math.max(shape.mouth,shape.neck,shape.body,shape.foot);
     return mesh;
@@ -2513,7 +2536,7 @@ function customTexture(){
  for(let y=0;y<1024;y++){const a=y*sideWidth*4,b=(y*sideWidth+sideWidth-1)*4;for(let cidx=0;cidx<4;cidx++){const m=Math.round((data[a+cidx]+data[b+cidx])*.5);data[a+cidx]=m;data[b+cidx]=m}}
  x.putImageData(seamPixels,0,0);
  // Separate UV atlas region for a maker's mark on the underside of the foot.
- if(studioState.inscription){
+ if(studioState.inscription && !activeReferenceModel()?.sculpture){
    x.save();
    const chars=Array.from(studioState.inscription).slice(0,10);
    // The foot samples a disk of radius 64. Keep all four corners inside it.
