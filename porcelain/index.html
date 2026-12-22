@@ -194,6 +194,8 @@
 .studio .saved-card-delete { width:100%; margin-top:6px; color:#e5b9a0; font-size:12px; padding:5px; }
 .studio .saved-card-poster,.studio .saved-card-edit { width:100%; margin-top:6px; padding:7px 9px; font-size:12px; border:1px solid #806d4e; color:#dfd1b2; background:transparent; cursor:pointer; }
 .studio .saved-card-poster { color:#f1dfb1; border-color:#ad8d54; }
+.studio .saved-card-fire { border:2px solid #1e477d; color:#fff; background:#315b96; font-weight:700; box-shadow:0 2px 6px #1e477d35; }
+.studio .saved-card-fire:hover,.studio .saved-card-fire:focus-visible { color:#fff; border-color:#12325f; background:#193e72; }
 .fired-versions-section { margin-top:14px; padding:17px; border:1px solid #a6b7d2; background:linear-gradient(135deg,#f4f7fc,#e9eef7); color:#202f4e; }
 .fired-versions-section[hidden] { display:none; }
 .fired-versions-section .group-heading h2 { margin:0; color:#20375f; font:500 20px/1.3 "Songti SC",serif; }
@@ -922,7 +924,9 @@
   .firing-choice label { display:flex; align-items:center; gap:5px; min-height:36px; }
   .firing-check { min-height:54px; margin:15px 0; padding:11px 12px; border-left:2px solid #729086; color:#625d51; background:#eeefe7; font-size:12px; line-height:1.65; }
   .firing-check.warn { border-color:#bd7653; background:#f6eee7; }
-  .firing-start,.firing-result-actions button { width:100%; min-height:46px; padding:10px 14px; border:1px solid #28594f; color:#fffefa; background:#28594f; font:13px Arial,"PingFang SC",sans-serif; cursor:pointer; }
+.firing-start,.firing-result-actions button { width:100%; min-height:46px; padding:10px 14px; border:1px solid #28594f; color:#fffefa; background:#28594f; font:13px Arial,"PingFang SC",sans-serif; cursor:pointer; }
+.firing-start { border:2px solid #173e38; background:#1f6a5c; font-weight:700; box-shadow:0 3px 10px #173e3840; }
+.firing-start:hover,.firing-start:focus-visible { background:#165247; border-color:#102f2a; }
   .firing-start:disabled { opacity:.6; cursor:wait; }
   .firing-result { align-self:start; }
   .firing-result p { color:#666156; font-size:13px; line-height:1.7; }
@@ -2569,7 +2573,7 @@ function finishMap(f,blank){
  finishMaps.set(key,canvas);
  return canvas;
 }
-const studioState={finish:defaultFinish(),blank:0,referenceIndex:null,shape:{height:1,body:1,neck:1,mouth:1,foot:1},glaze:'bluewhite',motif:'lotus',patternColor:'#9ac2ea',inscription:'',images:[],handles:false,bottom:false,paused:motion.matches,yaw:0,pitch:studioForms[0].pitch,zoom:1};
+const studioState={finish:defaultFinish(),blank:0,referenceIndex:null,shape:{height:1,body:1,neck:1,mouth:1,foot:1},glaze:'bluewhite',motif:'lotus',patternColor:'#9ac2ea',inscription:'',images:[],handles:false,bottom:false,paused:true,yaw:0,pitch:studioForms[0].pitch,zoom:1};
 let customImages=new Map(), selectedImageId=null;
 let studioUndoStack=[],studioUndoRestoring=false,studioLastCommittedSnapshot=null;
 function studioSnapshot(){return{state:JSON.parse(JSON.stringify(studioState)),artworkName:$('artwork-name')?.value||'',inspirationIndex:currentInspirationIndex,editSaved};}
@@ -2582,7 +2586,7 @@ function undoStudio(){if(!studioUndoStack.length)return;const snapshot=studioUnd
 function isStudioMutationTarget(target){return !!target?.closest?.('#blank-options,#glaze-options,#motif-options,#finish-options,#shape-controls,#inspector-ranges,#image-layer-list,#image-layer-controls,#pattern-color,#inscription,#handles-toggle,#custom-image,#clear-image,#shape-reset,#finish-reset,#bottom-view,#artwork-name');}
 function captureStudioMutation(event){const target=event.target;if(!isStudioMutationTarget(target)||studioUndoRestoring)return;const formControl=target.matches?.('input,select,textarea');let captured=false;if(event.type==='input'){if(target.dataset.undoCaptured==='true')return;rememberStudioUndo();target.dataset.undoCaptured='true';captured=true}else if(event.type==='click'){if(formControl&&target.dataset.undoCaptured==='true')return;rememberStudioUndo();if(formControl)target.dataset.undoCaptured='true';captured=true}else if(event.type==='change'){if(target.dataset.undoCaptured==='true')delete target.dataset.undoCaptured;else{rememberStudioUndo();captured=true;}}if(captured)queueMicrotask(syncStudioUndoBaseline);}
 document.addEventListener('input',captureStudioMutation,true);document.addEventListener('change',captureStudioMutation,true);document.addEventListener('click',captureStudioMutation,true);document.addEventListener('blur',event=>{if(event.target?.dataset)delete event.target.dataset.undoCaptured;queueMicrotask(syncStudioUndoBaseline)},true);
-let studioRenderer=null,studioReady=false,studioDraw=0,studioLast=0,studioResume=0,studioPointers=new Map(),editSaved=null;
+let studioRenderer=null,studioReady=false,studioDraw=0,studioLast=0,studioResume=0,studioPointers=new Map(),editSaved=null,studioFiringOpen=false;
 function activeReferenceModel(){return Number.isInteger(studioState.referenceIndex)?getPorcelainModel(studioState.referenceIndex):null}
 function activeStudioPitch(){return activeReferenceModel()?.pitch??studioForms[studioState.blank].pitch}
 const studioReferenceImages=new Map();
@@ -2732,7 +2736,7 @@ function refreshStudio(){
 }
 function studioRender(time){
  studioDraw=0;
- if(!studioReady||studioSection.hidden||document.hidden)return;
+ if(!studioReady||studioSection.hidden||document.hidden||studioFiringOpen)return;
  if(!studioState.paused&&!studioState.bottom&&!studioPointers.size&&time>studioResume)
    studioState.yaw-=Math.min(.05,(time-studioLast)*.001)*.25;
  studioLast=time;
@@ -2963,7 +2967,7 @@ function loadSavedWorks(){
   const im=document.createElement('img');im.src=item.preview;im.alt='';const t=document.createElement('span');t.textContent=item.name;open.append(im,t);open.addEventListener('click',()=>openSavedPoster(item));
   const poster=document.createElement('button');poster.type='button';poster.className='saved-card-poster';poster.textContent='个人藏品海报';poster.addEventListener('click',()=>openSavedPoster(item));
   const edit=document.createElement('button');edit.type='button';edit.className='saved-card-edit';edit.textContent='继续编辑';edit.addEventListener('click',()=>editSavedArtwork(item));
-  const fire=document.createElement('button');fire.type='button';fire.className='saved-card-edit';fire.textContent='烧制这件作品';fire.addEventListener('click',()=>openFiring(item));
+  const fire=document.createElement('button');fire.type='button';fire.className='saved-card-edit saved-card-fire';fire.textContent='烧制这件作品';fire.addEventListener('click',()=>openFiring(item));
   const fired=item.firingResults?.[0];if(fired){const result=document.createElement('button');result.type='button';result.className='saved-card-edit';result.textContent=`查看最近出窑 · ${item.firingResults.length} 次`;result.addEventListener('click',()=>openSavedFiring(item,fired));card.append(result)}
   const del=document.createElement('button');del.type='button';del.className='saved-card-delete';del.textContent='删除作品';del.setAttribute('aria-label',`删除${item.name}`);del.addEventListener('click',()=>{try{const next=items.filter(x=>x.id!==item.id);localStorage.setItem('porcelain-studio-v1',JSON.stringify(next));if(editSaved===item.id)editSaved=null;$('save-status').textContent=`已删除「${item.name}」。`;loadSavedWorks()}catch{$('save-status').textContent='删除失败，请稍后重试。'}});
   card.append(open,poster,edit,fire,del);list.append(card);
@@ -3079,11 +3083,11 @@ function currentArtworkSnapshot(){
 }
 function updateFiringCheck(){renderFiringCompatibility()}
 function openFiring(source){
- firingUndoStack=[];updateFiringUndoButton();
- firingSource=source||currentArtworkSnapshot();if(!firingSource)return;firingRecipe=null;firingResultImage='';firingResultMeta=null;$('firing-save').disabled=false;$('firing-save').textContent='保存出窑版本';$('firing-piece-name').textContent=firingSource.name+' · '+(studioNames[firingSource.state.blank]||'定制器物');$('firing-piece').src=firingSource.preview;$('firing-status').textContent='等待入窑';$('firing-temp-value').textContent='室温';$('firing-progress').style.width='0%';$('firing-visual').classList.remove('is-firing');$('firing-controls').hidden=false;$('firing-result').hidden=true;$('firing-result-title').textContent='开窑了';showFiringComparison('', '');renderFiringHistory(firingSource);$('firing-glaze').value='match';const defaultTemp=firingFamily(firingSource.state.glaze)==='enamel'?900:1300;$('firing-temperature').value=String(defaultTemp);$('firing-cooling').value='slow';document.querySelector('input[name="firing-atmosphere"][value="'+(firingFamily(firingSource.state.glaze)==='copper'?'reduction':'oxidation')+'"]').checked=true;renderFiringCompatibility();firingLastControlsSnapshot=firingSnapshot();$('firing-dialog').hidden=false;requestAnimationFrame(()=>$('firing-start').focus({preventScroll:true}));
+ firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;cancelAnimationFrame(studioDraw);studioDraw=0;
+ firingSource=source||currentArtworkSnapshot();if(!firingSource){studioFiringOpen=false;requestStudioDraw();return;}firingRecipe=null;firingResultImage='';$('firing-start').disabled=false;firingResultMeta=null;$('firing-save').disabled=false;$('firing-save').textContent='保存出窑版本';$('firing-piece-name').textContent=firingSource.name+' · '+(studioNames[firingSource.state.blank]||'定制器物');$('firing-piece').src=firingSource.preview;$('firing-status').textContent='等待入窑';$('firing-temp-value').textContent='室温';$('firing-progress').style.width='0%';$('firing-visual').classList.remove('is-firing');$('firing-controls').hidden=false;$('firing-result').hidden=true;$('firing-result-title').textContent='开窑了';showFiringComparison('', '');renderFiringHistory(firingSource);$('firing-glaze').value='match';const defaultTemp=firingFamily(firingSource.state.glaze)==='enamel'?900:1300;$('firing-temperature').value=String(defaultTemp);$('firing-cooling').value='slow';document.querySelector('input[name="firing-atmosphere"][value="'+(firingFamily(firingSource.state.glaze)==='copper'?'reduction':'oxidation')+'"]').checked=true;renderFiringCompatibility();firingLastControlsSnapshot=firingSnapshot();$('firing-dialog').hidden=false;requestAnimationFrame(()=>$('firing-start').focus({preventScroll:true}));
 }
 function openSavedFiring(source,fired){
- firingUndoStack=[];updateFiringUndoButton();
+ firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;cancelAnimationFrame(studioDraw);studioDraw=0;
  firingSource=source;firingRecipe={...fired.recipe};firingResultImage=fired.preview;firingResultMeta=fired;$('firing-glaze').value=fired.recipe.glaze||'match';$('firing-temperature').value=String(fired.recipe.temperature||1300);$('firing-cooling').value=fired.recipe.cooling||'slow';const savedAtmosphere=document.querySelector('input[name="firing-atmosphere"][value="'+(fired.recipe.atmosphere||'oxidation')+'"]');if(savedAtmosphere)savedAtmosphere.checked=true;$('firing-piece-name').textContent=source.name+' · 已保存的出窑版本';$('firing-piece').src=fired.preview;$('firing-status').textContent='已保存的出窑记录';$('firing-temp-value').textContent=(fired.recipe.temperature||'—')+'℃';$('firing-progress').style.width='100%';$('firing-visual').classList.remove('is-firing');$('firing-controls').hidden=true;$('firing-result').hidden=false;$('firing-start').disabled=false;$('firing-save').disabled=true;$('firing-save').textContent='已保存出窑版本';$('firing-result-title').textContent='已保存的烧制结果';$('firing-result-copy').textContent=fired.outcome||'这是保存在当前浏览器中的出窑版本。原始设计仍然保留，可以继续编辑或调整方案再次烧制。';$('firing-record').innerHTML='<div><dt>釉料</dt><dd>'+(firingGlazeNames[fired.recipe.glaze]||'沿用当前釉色')+'</dd></div><div><dt>最高温度</dt><dd>'+(fired.recipe.temperature||'—')+'℃</dd></div><div><dt>窑内气氛</dt><dd>'+(fired.recipe.atmosphere==='reduction'?'还原':'氧化')+'</dd></div><div><dt>冷却</dt><dd>'+(fired.recipe.cooling==='fast'?'快速冷却':'自然冷却')+'</dd></div>';showFiringComparison(source.preview,fired.preview);renderFiringHistory(source);firingLastControlsSnapshot=firingSnapshot();$('firing-dialog').hidden=false;requestAnimationFrame(()=>$('firing-close').focus());
 }
 async function firingOutcome(source,recipe){
@@ -3110,9 +3114,24 @@ async function finishFiring(){
  $('firing-visual').classList.remove('is-firing');const result=await firingOutcome(firingSource,firingRecipe);firingResultImage=result.preview;firingResultMeta=result;$('firing-piece').src=result.preview;$('firing-status').textContent='窑门开启 · 出窑';$('firing-temp-value').textContent='已冷却';$('firing-progress').style.width='100%';$('firing-controls').hidden=true;$('firing-result').hidden=false;$('firing-result-title').textContent=result.warped?'出窑完成 · 器形略有变化':result.cracked?'出窑完成 · 自然开片':'出窑完成 · 成色稳定';$('firing-result-copy').textContent=result.outcome;$('firing-record').innerHTML='<div><dt>釉料</dt><dd>'+result.glaze+'</dd></div><div><dt>最高温度</dt><dd>'+result.temperature+'℃</dd></div><div><dt>窑内气氛</dt><dd>'+result.atmosphere+'</dd></div><div><dt>冷却</dt><dd>'+result.cooling+'</dd></div><div><dt>烧成阶段</dt><dd>'+((result.temperature<=950)?'低温彩烧':'高温釉烧')+'</dd></div>';showFiringComparison(firingSource.preview,result.preview);renderFiringHistory(firingSource);
 }
 function saveFiringResult(){
- if(!firingSource||!firingResultImage||!firingRecipe)return;try{let items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');if(!Array.isArray(items))items=[];let item=items.find(x=>x.id===firingSource.id);if(!item){item={...firingSource,firingResults:[]};items.unshift(item)}item.firingResults=Array.isArray(item.firingResults)?item.firingResults:[];item.firingResults.unshift({id:'fire-'+Date.now(),preview:firingResultImage,recipe:{...firingRecipe},outcome:firingResultMeta?.outcome||'',createdAt:new Date().toISOString()});item.firedPreview=firingResultImage;items=items.filter(x=>x.id!==item.id);items.unshift(item);localStorage.setItem('porcelain-studio-v1',JSON.stringify(items.slice(0,24)));$('save-status').textContent='「'+item.name+'」的出窑版本已保存，原设计仍可继续编辑。';loadSavedWorks();renderFiringHistory(item);$('firing-save').textContent='已保存出窑版本';$('firing-save').disabled=true}catch{$('firing-result-copy').textContent+=' 浏览器储存空间不足，请先删除部分作品再保存。'}
+ const recipe=firingRecipe||firingRecipeFromControls();
+ const preview=firingResultImage||firingResultMeta?.preview||'';
+ if(!firingSource||!preview||!recipe){$('firing-result-copy').textContent='当前出窑结果还没有准备好，请等待烧制完成后再保存。';return}
+ try{
+  let items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');if(!Array.isArray(items))items=[];
+  let item=items.find(x=>x.id===firingSource.id);
+  if(!item){item={...firingSource,firingResults:[]};items.unshift(item)}
+  item.firingResults=Array.isArray(item.firingResults)?item.firingResults:[];
+  const record={id:'fire-'+Date.now(),preview,recipe:{...recipe},outcome:firingResultMeta?.outcome||'',createdAt:new Date().toISOString()};
+  item.firingResults.unshift(record);item.firedPreview=preview;
+  items=items.filter(x=>x.id!==item.id);items.unshift(item);items=items.slice(0,24);
+  const serialized=JSON.stringify(items);localStorage.setItem('porcelain-studio-v1',serialized);
+  const saved=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]').find(x=>x.id===item.id);
+  if(!saved?.firingResults?.some(x=>x.id===record.id))throw Error('出窑记录未写入浏览器储存');
+  firingRecipe=recipe;firingResultImage=preview;$('save-status').textContent='「'+item.name+'」的出窑版本已保存，原设计仍可继续编辑。';loadSavedWorks();renderFiringHistory(item);$('firing-save').textContent='已保存出窑版本 ✓';$('firing-save').disabled=true;
+ }catch(error){console.error(error);$('firing-result-copy').textContent='保存失败，请再试一次。如果仍然失败，请清理浏览器储存空间后重试。'}
 }
-function closeFiring(){clearTimeout(firingTimer);$('firing-dialog').hidden=true;$('firing-visual').classList.remove('is-firing');$('fire-current')?.focus({preventScroll:true})}
+function closeFiring(){clearTimeout(firingTimer);firingTimer=null;$('firing-start').disabled=false;$('firing-dialog').hidden=true;$('firing-visual').classList.remove('is-firing');studioFiringOpen=false;requestStudioDraw();$('fire-current')?.focus({preventScroll:true})}
 const firingDialog=$('firing-dialog');
 if(firingDialog){
  $('fire-current').addEventListener('click',()=>openFiring());
