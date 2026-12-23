@@ -2752,7 +2752,7 @@ function refreshStudio(){
 }
 function studioRender(time){
  studioDraw=0;
- if(!studioReady||studioSection.hidden||document.hidden||studioFiringOpen)return;
+ if(!studioReady||studioSection.hidden||document.hidden)return;
  if(!studioState.paused&&!studioState.bottom&&!studioPointers.size&&time>studioResume)
    studioState.yaw-=Math.min(.05,(time-studioLast)*.001)*.25;
  studioLast=time;
@@ -3119,11 +3119,11 @@ function currentArtworkSnapshot(){
 }
 function updateFiringCheck(){renderFiringCompatibility()}
 function openFiring(source){
- firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;cancelAnimationFrame(studioDraw);studioDraw=0;
+ firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;requestStudioDraw();
  firingSource=source||currentArtworkSnapshot();if(!firingSource){studioFiringOpen=false;requestStudioDraw();return;}firingRecipe=null;firingResultImage='';$('firing-start').disabled=false;firingResultMeta=null;$('firing-save').disabled=false;$('firing-save').textContent='保存出窑版本';$('firing-piece-name').textContent=firingSource.name+' · '+(studioNames[firingSource.state.blank]||'定制器物');$('firing-piece').src=firingSource.preview;$('firing-status').textContent='等待入窑';$('firing-temp-value').textContent='室温';$('firing-progress').style.width='0%';$('firing-visual').classList.remove('is-firing');$('firing-controls').hidden=false;$('firing-result').hidden=true;$('firing-result-title').textContent='开窑了';showFiringComparison('', '');renderFiringHistory(firingSource);$('firing-glaze').value='match';const defaultTemp=firingFamily(firingSource.state.glaze)==='enamel'?900:1300;$('firing-temperature').value=String(defaultTemp);$('firing-cooling').value='slow';document.querySelector('input[name="firing-atmosphere"][value="'+(firingFamily(firingSource.state.glaze)==='copper'?'reduction':'oxidation')+'"]').checked=true;renderFiringCompatibility();firingLastControlsSnapshot=firingSnapshot();$('firing-dialog').hidden=false;requestAnimationFrame(()=>$('firing-start').focus({preventScroll:true}));
 }
 function openSavedFiring(source,fired){
- firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;cancelAnimationFrame(studioDraw);studioDraw=0;
+ firingUndoStack=[];updateFiringUndoButton();clearTimeout(firingTimer);firingTimer=null;studioFiringOpen=true;requestStudioDraw();
  firingSource=source;firingRecipe={...fired.recipe};firingResultImage=fired.preview;firingResultMeta=fired;$('firing-glaze').value=fired.recipe.glaze||'match';$('firing-temperature').value=String(fired.recipe.temperature||1300);$('firing-cooling').value=fired.recipe.cooling||'slow';const savedAtmosphere=document.querySelector('input[name="firing-atmosphere"][value="'+(fired.recipe.atmosphere||'oxidation')+'"]');if(savedAtmosphere)savedAtmosphere.checked=true;$('firing-piece-name').textContent=source.name+' · 已保存的出窑版本';$('firing-piece').src=fired.preview;$('firing-status').textContent='已保存的出窑记录';$('firing-temp-value').textContent=(fired.recipe.temperature||'—')+'℃';$('firing-progress').style.width='100%';$('firing-visual').classList.remove('is-firing');$('firing-controls').hidden=true;$('firing-result').hidden=false;$('firing-start').disabled=false;$('firing-save').disabled=true;$('firing-save').textContent='已保存出窑版本';$('firing-result-title').textContent='已保存 · '+(fired.resultLabel||'烧制结果');$('firing-result-copy').textContent=fired.outcome||'这是保存在当前浏览器中的出窑版本。原始设计仍然保留，可以继续编辑或调整方案再次烧制。';$('firing-again').textContent=fired.resultType&&fired.resultType!=='stable'?'按建议调整再烧一次':'调整方案再烧一次';$('firing-record').innerHTML='<div><dt>釉料</dt><dd>'+(firingGlazeNames[fired.recipe.glaze]||'沿用当前釉色')+'</dd></div><div><dt>最高温度</dt><dd>'+(fired.recipe.temperature||'—')+'℃</dd></div><div><dt>窑内气氛</dt><dd>'+(fired.recipe.atmosphere==='reduction'?'还原':'氧化')+'</dd></div><div><dt>冷却</dt><dd>'+(fired.recipe.cooling==='fast'?'快速冷却':'自然冷却')+'</dd></div>';showFiringComparison(source.preview,fired.preview);renderFiringHistory(source);firingLastControlsSnapshot=firingSnapshot();$('firing-dialog').hidden=false;requestAnimationFrame(()=>$('firing-close').focus());
 }
 async function firingOutcome(source,recipe){
