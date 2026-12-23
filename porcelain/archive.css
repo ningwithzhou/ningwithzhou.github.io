@@ -94,7 +94,7 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 #reel-time span { position:absolute; top:24px; transform:translateX(-50%); font:500 9.5px/1 var(--reel-font) }
 #reel-time i { width:9px; height:9px; margin-left:-4.5px; border-radius:50%; z-index:2 }
 .reel-time-help { position:absolute; z-index:12; top:calc(min(11svh,90px) + 43px); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; color:#4b4a45; font:500 11px/1.5 var(--reel-font); letter-spacing:.04em; text-align:center }
-.reel-make-row { position:absolute; z-index:16; left:50%; bottom:clamp(54px,8svh,88px); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; width:min(760px,calc(100% - 32px)); color:#4b4a45; font:500 12px/1.4 var(--reel-font); text-align:center }
+.reel-make-row { position:absolute; z-index:16; left:50%; bottom:clamp(64px,10svh,112px); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; width:min(760px,calc(100% - 32px)); padding:10px 14px; border:1px solid #c9c5b8; color:#3f403c; background:rgba(248,247,242,.94); box-shadow:0 8px 22px #3b393326; backdrop-filter:blur(5px); font:500 12px/1.4 var(--reel-font); text-align:center }
 .reel-make-row>span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 #archive[data-selecting="true"] .reel-make-row>span { padding:7px 11px; color:#234b43; background:#e2e9df; border:1px solid #b8cbbc }
 .reel-make-row button { min-height:42px; padding:10px 16px; border:1px solid #315b52; color:#fffdf5; background:#28594f; cursor:pointer; font:500 13px var(--reel-font); letter-spacing:.03em; transition:background-color .2s,border-color .2s }
@@ -202,3 +202,5 @@ body:has(#cover[hidden]):not(:has(.workshop:not([hidden]))) .page { width:min(13
   #reel-time span.era-mark.at-start { text-align:left }
   #reel-time span.era-mark.at-end { text-align:right }
 }
+
+.model-disclaimer { max-width:760px; margin:12px auto 0; padding:9px 13px; border:1px solid #d8d2c5; color:#625f57; background:#f4f1e9; font:500 12px/1.7 var(--reel-font, Arial, sans-serif); text-align:center; }

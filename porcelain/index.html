@@ -1027,6 +1027,7 @@
     <header class="detail-header"><button type="button" class="back-button" id="back-button">× 关闭介绍</button></header>
     <h1 id="detail-heading">青瓷 · 一器一世界</h1>
     <div class="subtitle">从釉色、笔意到窑火，读懂中国瓷器。</div>
+    <p class="model-disclaimer" id="model-disclaimer" hidden></p>
     <section class="comparison-board" id="comparison-board" hidden aria-label="作品与标准器物对照">
       <div class="comparison-toolbar"><button type="button" id="comparison-auto" aria-pressed="true">暂停联动自转</button><button type="button" id="comparison-reset">重置视角</button></div>
       <div class="comparison-pair">
@@ -1193,8 +1194,8 @@
           <div class="firing-result-actions"><button type="button" id="firing-again">调整方案再烧一次</button><button type="button" id="firing-save">保存出窑版本</button></div>
         </section>      </div>
     </section>
-          <section class="saved-section"><div class="group-heading"><h2>我的作品</h2><span id="saved-count" class="char-count">0 件</span></div><p class="saved-hint">作品和上传图片保存在当前浏览器中。</p><div id="saved-works" class="saved-works"></div></section>
-          <section class="fired-versions-section" id="fired-versions-section" aria-labelledby="fired-versions-title"><div class="group-heading"><h2 id="fired-versions-title">已保存出窑版本</h2><span id="fired-versions-count" class="char-count">0 个版本</span></div><p class="fired-versions-hint">这里集中保存每次烧制后的结果，点击即可重新查看出窑前后对比。</p><div id="fired-versions" class="fired-versions"></div></section>
+          <section class="saved-section"><div class="group-heading"><h2>已保存设计</h2><span id="saved-count" class="char-count">0 件</span></div><p class="saved-hint">这里保存可继续编辑的设计草稿。完成烧制后，结果会单独出现在“出窑版本”。</p><div id="saved-works" class="saved-works"></div></section>
+          <section class="fired-versions-section" id="fired-versions-section" aria-labelledby="fired-versions-title"><div class="group-heading"><h2 id="fired-versions-title">出窑版本</h2><span id="fired-versions-count" class="char-count">0 个版本</span></div><p class="fired-versions-hint">这里只保存已经完成烧制的结果，可查看出窑前后对比。原始设计仍在“已保存设计”中。</p><div id="fired-versions" class="fired-versions"></div></section>
         </section>
         <aside class="studio-inspector" aria-label="作品属性与细节">
           <div class="inspector-heading"><span class="panel-kicker">YOUR PORCELAIN</span><h2>当前设计</h2><button type="button" class="more-button" id="inspector-settings" aria-label="调整器形，返回器形选择" title="返回器形选择并调整轮廓">调整器形</button></div>
@@ -2118,7 +2119,15 @@ function choosePorcelain(index) {
     detail.hidden=false;
     current=index;
     heroDescription.textContent=p.caption+(p.gallery?'　'+(p.record?'据故宫藏品资料绘制，细节简化。':'器形与釉色示意。'):'');
-    $('detail-heading').textContent=index<6?selected.name+' · '+p.title:selected.name+' · '+selected.category+'主题';
+    $('detail-heading').textContent=p.gallery?selected.name+' · 类别示意':index<6?selected.name+' · '+p.title:selected.name+' · '+selected.category+'主题';
+    const disclaimer=$('model-disclaimer');
+    if(p.gallery&&p.record){
+      disclaimer.textContent=`当前 3D 形体是“${selected.name}”这一类器物的示意模型，参考馆藏资料为“${p.record[1]}”。它用于理解器形与釉色，不代表该馆藏实物的扫描复原。`;
+      disclaimer.hidden=false;
+    }else{
+      disclaimer.textContent='';
+      disclaimer.hidden=true;
+    }
     $('context-label').textContent=p.era+'　/　器物细读';
     showHistory(readings[selected.id]);
     const keys='，按数字键 1 看器形，2 看纹样，3 看窑火，Esc 关闭讲解';
@@ -2950,7 +2959,7 @@ function loadFiredWorks(items){
  const section=$('fired-versions-section'),list=$('fired-versions'),count=$('fired-versions-count');if(!section||!list)return;
  const records=[];for(const item of items){if(Array.isArray(item.firingResults)){for(const record of item.firingResults){if(record?.preview)records.push({item,record})}}else if(item.firedPreview){records.push({item,record:{id:'legacy-'+item.id,preview:item.firedPreview,recipe:{glaze:'match',temperature:'—',cooling:'slow'},outcome:'已保存的出窑版本',createdAt:item.updatedAt||item.createdAt||''}})}}
  records.sort((a,b)=>String(b.record.createdAt||'').localeCompare(String(a.record.createdAt||'')));
- section.hidden=false;list.replaceChildren();if(count)count.textContent=records.length+' 个版本';if(!records.length){const empty=document.createElement('p');empty.className='fired-version-empty';empty.textContent='保存烧制结果后，会在这里集中显示每一次出窑版本。';list.append(empty);return;}
+ section.hidden=false;list.replaceChildren();if(count)count.textContent=records.length+' 个版本';if(!records.length){const empty=document.createElement('p');empty.className='fired-version-empty';empty.textContent='完成一次烧制并保存结果后，出窑版本会显示在这里。';list.append(empty);return;}
  for(const {item,record} of records){
   const card=document.createElement('article');card.className='fired-version-card';
   const image=document.createElement('img');image.src=record.preview;image.alt=item.name+'的出窑版本';
@@ -2987,7 +2996,7 @@ function loadSavedWorks(){
  let items=[];try{items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');if(!Array.isArray(items))items=[]}catch{}
  loadFiredWorks(items);
  const list=$('saved-works');list.replaceChildren();$('saved-count').textContent=`${items.length} 件`;
- if(!items.length){const e=document.createElement('p');e.className='saved-empty';e.textContent='你的第一件作品，会陈列在这里。';list.append(e);return}
+  if(!items.length){const e=document.createElement('p');e.className='saved-empty';e.textContent='保存设计后，它会陈列在这里。';list.append(e);return}
  for(const item of items){
   const card=document.createElement('article');card.className='saved-card';
   const open=document.createElement('button');open.type='button';open.className='saved-card-open';open.setAttribute('aria-label',`查看${item.name}的个人藏品海报`);
@@ -3005,7 +3014,7 @@ function saveArtwork(){
  refreshStudio();
  const thumb=document.createElement('canvas');thumb.width=500;thumb.height=560;const g=thumb.getContext('2d');g.fillStyle='#eee5d0';g.fillRect(0,0,thumb.width,thumb.height);const scale=Math.min(460/studioCanvas.width,520/studioCanvas.height),w=studioCanvas.width*scale,h=studioCanvas.height*scale;g.drawImage(studioCanvas,(thumb.width-w)/2,(thumb.height-h)/2,w,h);
  const preview=thumb.toDataURL('image/jpeg',.76),state={blank:studioState.blank,referenceIndex:studioState.referenceIndex,shape:{...studioState.shape},glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,inscription:studioState.inscription,images:studioState.images.map(layer=>({...layer})),handles:studioState.handles,finish:{...studioState.finish}};
- try{let items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');const prior=items.find(x=>x.id===(editSaved||''));const item={...prior,id:editSaved||`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:$('artwork-name').value.trim()||studioState.inscription||`我的${studioNames[studioState.blank]}`,state,preview,estimate:artworkEstimate()};items=items.filter(x=>x.id!==item.id);items.unshift(item);items=items.slice(0,24);localStorage.setItem('porcelain-studio-v1',JSON.stringify(items));editSaved=item.id;$('artwork-name').value=item.name;$('save-status').textContent='作品已保存在这台设备上。';loadSavedWorks()}catch{$('save-status').textContent='浏览器储存空间不足，请删除部分作品后再保存。'}
+  try{let items=JSON.parse(localStorage.getItem('porcelain-studio-v1')||'[]');const prior=items.find(x=>x.id===(editSaved||''));const item={...prior,id:editSaved||`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:$('artwork-name').value.trim()||studioState.inscription||`我的${studioNames[studioState.blank]}`,state,preview,estimate:artworkEstimate()};items=items.filter(x=>x.id!==item.id);items.unshift(item);items=items.slice(0,24);localStorage.setItem('porcelain-studio-v1',JSON.stringify(items));editSaved=item.id;$('artwork-name').value=item.name;$('save-status').textContent='设计已保存到这台设备，可继续编辑。';loadSavedWorks()}catch{$('save-status').textContent='浏览器储存空间不足，请删除部分作品后再保存。'}
 }
 function downloadArtwork(){if(!studioReady||(studioState.motif!=='none'&&!motifMasks.has(studioState.motif))){$('save-status').textContent='等预览载入后就可以生成海报。';return}refreshStudio();const thumb=document.createElement('canvas');thumb.width=500;thumb.height=560;const g=thumb.getContext('2d');g.fillStyle='#eee5d0';g.fillRect(0,0,thumb.width,thumb.height);const scale=Math.min(460/studioCanvas.width,520/studioCanvas.height),w=studioCanvas.width*scale,h=studioCanvas.height*scale;g.drawImage(studioCanvas,(thumb.width-w)/2,(thumb.height-h)/2,w,h);const item={id:'current-poster',name:$('artwork-name').value.trim()||studioState.inscription||`我的${studioNames[studioState.blank]}`,preview:thumb.toDataURL('image/jpeg',.9),state:{blank:studioState.blank,glaze:studioState.glaze,motif:studioState.motif,patternColor:studioState.patternColor,images:studioState.images}};drawCollectionPoster(item,true)}
 let firingSource=null,firingRecipe=null,firingTimer=null,firingResultImage='',firingResultMeta=null;
