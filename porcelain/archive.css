@@ -86,15 +86,15 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 .reel-arrow:last-child { left:calc(50% + min(24vw,31svh,250px)); transform:translate(-50%,-50%) rotate(180deg) }
 .reel-arrow svg { width:24px; stroke:currentColor; stroke-width:1.2; fill:none; transition:transform .25s }
 .reel-arrow:hover svg { transform:translateX(-4px) }
-#reel-time { position:absolute; left:var(--rim); right:var(--rim); top:min(11svh,90px); height:clamp(44px,5svh,52px); z-index:15; touch-action:pan-y; cursor:pointer }
+#reel-time { position:absolute; left:var(--rim); right:var(--rim); top:max(130px,16svh); height:clamp(44px,5svh,52px); z-index:15; touch-action:pan-y; cursor:pointer }
 #reel-time::before,#reel-time b,#reel-time i { position:absolute; top:12px; transform:translateY(-50%); background:currentColor }
 #reel-time::before { content:""; width:100%; height:1px; opacity:.7 }
 #reel-time b { width:1px; height:7px; opacity:.43 }
 #reel-time b.major { height:13px; opacity:.8 }
 #reel-time span { position:absolute; top:24px; transform:translateX(-50%); font:500 9.5px/1 var(--reel-font) }
 #reel-time i { width:9px; height:9px; margin-left:-4.5px; border-radius:50%; z-index:2 }
-.reel-time-help { position:absolute; z-index:12; top:calc(min(11svh,90px) + 43px); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; color:#4b4a45; font:500 11px/1.5 var(--reel-font); letter-spacing:.04em; text-align:center }
-.reel-make-row { position:absolute; z-index:16; left:50%; bottom:clamp(64px,10svh,112px); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; width:min(760px,calc(100% - 32px)); padding:10px 14px; border:1px solid #c9c5b8; color:#3f403c; background:rgba(248,247,242,.94); box-shadow:0 8px 22px #3b393326; backdrop-filter:blur(5px); font:500 12px/1.4 var(--reel-font); text-align:center }
+.reel-time-help { position:absolute; z-index:12; top:calc(max(130px,16svh) + 43px); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; color:#4b4a45; font:500 11px/1.5 var(--reel-font); letter-spacing:.04em; text-align:center }
+.reel-make-row { position:absolute; z-index:16; left:50%; top:clamp(68px,8.5svh,92px); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; width:min(760px,calc(100% - 32px)); padding:4px 10px; border:0; color:#5e5c56; background:transparent; box-shadow:none; backdrop-filter:none; font:500 11px/1.4 var(--reel-font); text-align:center }
 .reel-make-row>span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 #archive[data-selecting="true"] .reel-make-row>span { padding:7px 11px; color:#234b43; background:#e2e9df; border:1px solid #b8cbbc }
 .reel-make-row button { min-height:42px; padding:10px 16px; border:1px solid #315b52; color:#fffdf5; background:#28594f; cursor:pointer; font:500 13px var(--reel-font); letter-spacing:.03em; transition:background-color .2s,border-color .2s }
@@ -128,20 +128,20 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
   .reel-open-visible { display:inline-flex; align-items:center; justify-content:center; margin-top:4px; width:max-content; min-width:132px; }
   .reel-arrow,.reel-arrow:last-child { top:auto; bottom:min(13svh,118px); left:10px; transform:none }
   .reel-arrow:last-child { left:auto; right:10px; transform:rotate(180deg) }
-  #reel-time { top:70px; height:58px; }
+  #reel-time { top:130px; height:58px; }
   #reel-time::before { top:18px }
   #reel-time b { top:18px }
   #reel-time i { top:18px; width:16px; height:16px; margin-left:-8px }
   #reel-time span { top:32px; font-size:9px }
-  .reel-time-help { top:125px; font-size:10px }
-  .reel-make-row { bottom:clamp(64px,9svh,90px); gap:8px; font-size:10px }
+  .reel-time-help { top:188px; font-size:10px }
+  .reel-make-row { top:64px; gap:8px; font-size:10px }
   .reel-make-row button { min-height:44px; padding:10px 13px; font-size:12px }
   #reel-time span.minor-label { display:none }
 }
 @media(max-height:640px) {
   #archive { --cy:67%; --H:min(34svh,25vw); --title:clamp(38px,7svh,58px) }
   .reel-caption { gap:5px }
-  #reel-time { top:62px }
+  #reel-time { top:130px }
   #archive footer { bottom:12px }
 }
 @media(max-height:640px) and (max-width:767px) {
