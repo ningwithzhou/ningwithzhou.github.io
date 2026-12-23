@@ -79,12 +79,14 @@ body:not(:has(.workshop:not([hidden]))) { background:var(--reel-paper) }
 h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif; height:1.12em; letter-spacing:.13em; color:#24231f }
 .reel-mask.reel-label { font-size:clamp(11px,1.4svh,14px); letter-spacing:.2em; height:1.4em; line-height:1.4 }
 .reel-caption i { height:1px; width:18px; background:currentColor }
+.reel-open-visible { display:none; border:1px solid var(--reel-blue); color:var(--reel-blue); background:transparent; min-height:44px; padding:10px 15px; font:600 12px/1 var(--reel-font); letter-spacing:.08em; cursor:pointer; touch-action:manipulation }
+.reel-open-visible:active { background:var(--reel-blue); color:#fff }
 .reel-era { color:#141414; font:500 10.5px/1.4 var(--reel-font); height:1.4em; letter-spacing:.08em }
 .reel-arrow { position:absolute; top:calc(var(--title)*.56); left:calc(50% - min(24vw,31svh,250px)); transform:translate(-50%,-50%); width:44px; height:44px; pointer-events:auto }
 .reel-arrow:last-child { left:calc(50% + min(24vw,31svh,250px)); transform:translate(-50%,-50%) rotate(180deg) }
 .reel-arrow svg { width:24px; stroke:currentColor; stroke-width:1.2; fill:none; transition:transform .25s }
 .reel-arrow:hover svg { transform:translateX(-4px) }
-#reel-time { position:absolute; left:var(--rim); right:var(--rim); top:min(11svh,90px); height:clamp(35px,5svh,40px); z-index:15; touch-action:pan-y pinch-zoom; cursor:pointer }
+#reel-time { position:absolute; left:var(--rim); right:var(--rim); top:min(11svh,90px); height:clamp(44px,5svh,52px); z-index:15; touch-action:pan-y; cursor:pointer }
 #reel-time::before,#reel-time b,#reel-time i { position:absolute; top:12px; transform:translateY(-50%); background:currentColor }
 #reel-time::before { content:""; width:100%; height:1px; opacity:.7 }
 #reel-time b { width:1px; height:7px; opacity:.43 }
@@ -115,18 +117,23 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 }
 @media(max-width:767px) {
   :root { --rim:16px }
-  #archive { --H:min(60vw,30svh); --cy:68%; --title:clamp(44px,12vw,68px); min-height:570px }
+  #archive { --H:min(54vw,25svh); --cy:64%; --title:clamp(42px,11vw,64px); min-height:540px }
   .reel-bar { height:60px }
   .reel-bar nav>:not(#reel-menu) { display:none }
   .reel-brand { gap:10px; font-size:9.5px }
   .reel-brand i { width:22px }
   .reel-type { font-size:22vw; opacity:.8; top:13% }
   .reel-type.right { top:10% }
-  .reel-caption { top:37%; inset-inline:0; transform:translateY(-50%); align-content:center; padding:0 18px; gap:8px }
+  .reel-caption { top:33%; inset-inline:0; transform:translateY(-50%); align-content:center; padding:0 18px; gap:8px }
+  .reel-open-visible { display:inline-flex; align-items:center; justify-content:center; margin-top:4px; width:max-content; min-width:132px; }
   .reel-arrow,.reel-arrow:last-child { top:auto; bottom:min(13svh,118px); left:10px; transform:none }
   .reel-arrow:last-child { left:auto; right:10px; transform:rotate(180deg) }
-  #reel-time { top:74px }
-  .reel-time-help { top:116px; font-size:10px }
+  #reel-time { top:70px; height:58px; }
+  #reel-time::before { top:18px }
+  #reel-time b { top:18px }
+  #reel-time i { top:18px; width:16px; height:16px; margin-left:-8px }
+  #reel-time span { top:32px; font-size:9px }
+  .reel-time-help { top:125px; font-size:10px }
   .reel-make-row { bottom:clamp(64px,9svh,90px); gap:8px; font-size:10px }
   .reel-make-row button { min-height:44px; padding:10px 13px; font-size:12px }
   #reel-time span.minor-label { display:none }
@@ -138,7 +145,7 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
   #archive footer { bottom:12px }
 }
 @media(max-height:640px) and (max-width:767px) {
-  .reel-caption { top:35% }
+  .reel-caption { top:32% }
   .reel-arrow,.reel-arrow:last-child { bottom:85px }
 }
 
@@ -148,6 +155,23 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 }
 @media(max-width:767px) {
   .reel-arrow { pointer-events:auto }
+}
+@media(max-width:767px) {
+  .reel-bar nav { gap:7px; }
+  .reel-bar nav>:not(#reel-menu) { display:none; }
+  .reel-bar nav .reel-picker { display:flex; flex:0 0 auto; min-height:44px; width:64px; overflow:hidden; font-size:0; }
+  .reel-picker #reel-number { font-size:10px; letter-spacing:0; }
+  .reel-picker select { min-width:64px; }
+  #reel-menu { flex:0 0 44px; min-width:44px; min-height:44px; touch-action:manipulation; }
+  #reel-links { z-index:30; }
+  .reel-arrow { width:48px; height:48px; min-height:48px; touch-action:manipulation; }
+  .reel-make-row button { min-height:48px; }
+  .detail-header { position:sticky; top:0; z-index:25; padding:6px 0; background:#211913ed; }
+  .detail .back-button, .detail .controls button, .comparison-toolbar button { min-height:44px; touch-action:manipulation; }
+  .instruction { padding:4px 0; }
+  .vessel-stage { touch-action:pan-y; }
+  #vessel-canvas { touch-action:none; }
+  .studio-top-actions button, .studio-rail button, .studio button { min-height:44px; touch-action:manipulation; }
 }
 .page:has(#cover[hidden]) > .reel-bar { display:none }
 body:has(#cover[hidden]):not(:has(.workshop:not([hidden]))) .page { width:min(1320px,100%); padding:0 var(--rim) 48px }

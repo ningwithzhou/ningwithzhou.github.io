@@ -69,6 +69,7 @@
   ];
   const root=$('archive'), shelf=$('reel-shelf'), stage=$('reel-stage'), play=$('reel-play');
   const ruler=$('reel-time'), pointer=$('reel-pointer');
+  const visibleOpen=$('reel-open-visible');
   const menu=$('reel-menu'), links=$('reel-links');
   const N=reels.length, P=1400, mod=(x,n)=>((x%n)+n)%n;
   const relative=(x,n)=>mod(x+n/2,n)-n/2, smooth=x=>x*x*(3-2*x);
@@ -261,6 +262,13 @@
   };
   ruler.onpointermove=slide;
   ruler.onlostpointercapture=()=>{scrub=null};
+  ruler.addEventListener('keydown',e=>{
+    if(!canBrowse())return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}
+    else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}
+    else if(e.key==='Home'){e.preventDefault();jump(s+relative(0-s,N))}
+    else if(e.key==='End'){e.preventDefault();jump(s+relative(N-1-s,N))}
+  });
   shelf.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||!canBrowse())return;
     clearTimeout(wheelTimer);
@@ -331,6 +339,7 @@
     return true;
   };
   play.onclick=open;
+  visibleOpen.onclick=open;
   new ResizeObserver(measure).observe(root);
   window.addEventListener('resize',measure);
   measure();
