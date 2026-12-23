@@ -326,6 +326,10 @@ function preview(p,texture){
   const g=c.getContext('2d');
   if(p.sculpture){
     const {vertices:v,indices:ix}=sculpt(p);
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(let i=0;i<v.length;i+=10){minX=Math.min(minX,v[i]);maxX=Math.max(maxX,v[i]);minY=Math.min(minY,v[i+1]);maxY=Math.max(maxY,v[i+1]);}
+    const scale=Math.min(220/Math.max(1,maxX-minX),220/Math.max(1,maxY-minY));
+    const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
     const tris=[];
     for(let i=0;i<ix.length;i+=3){
       const a=ix[i]*10,b=ix[i+1]*10,d=ix[i+2]*10;
@@ -333,15 +337,19 @@ function preview(p,texture){
     }
     for(const [a,b,d] of tris.sort((a,b)=>a[3]-b[3])){
       const f=.79+.2*v[a+5]+.13*v[a+4]-.08*v[a+3];
-      g.beginPath();for(const n of [a,b,d])g.lineTo(128+106*v[n],128-106*v[n+1]);g.closePath();
+      g.beginPath();for(const n of [a,b,d])g.lineTo(128+scale*(v[n]-centerX),128-scale*(v[n+1]-centerY));g.closePath();
       g.strokeStyle=g.fillStyle='rgb('+p.base.map(n=>Math.round(n*f)).join(',')+')';g.lineWidth=1;g.stroke();g.fill();
     }
   }else{
-    const scale=215/Math.max(100,...p.profile.map(q=>2*q[1])),h=Math.round(scale*100),y0=(256-h)>>1;
+    const top=p.profile[0][0],bottom=p.profile.at(-1)[0],span=Math.max(1,bottom-top);
+    const maxRadius=Math.max(...p.profile.map(q=>q[1]));
+    const scale=Math.min(220/span,220/Math.max(1,2*maxRadius)),h=Math.round(scale*span),y0=(256-h)>>1;
     for(let y=0;y<h;y++){
-      const d=y/h*100,i=p.profile.findIndex(([depth])=>depth>d);
+      const depth=top+y/scale;
+      let i=p.profile.findIndex(([profileDepth])=>profileDepth>depth);
+      if(i<1)i=p.profile.length-1;
       const [d0,r0]=p.profile[i-1],[d1,r1]=p.profile[i];
-      const r=scale*(r0+(r1-r0)*(d-d0)/(d1-d0));
+      const r=scale*(r0+(r1-r0)*(depth-d0)/Math.max(1,d1-d0));
       g.drawImage(texture,texture.width*.25,texture.height*y/h,texture.width*.5,texture.height/h,128-r,y0+y,2*r,1);
     }
     const grad=g.createLinearGradient(22,0,234,0);
