@@ -297,6 +297,18 @@
   });
   root.addEventListener('wheel',e=>{
     if(!canBrowse()||drag||e.ctrlKey||window.scrollY>3)return;
+    const overReel=e.target.closest('#reel-shelf .reel-tape, #reel-play, .reel-caption, #reel-time');
+    // Over the actual reel controls, vertical wheel input turns the volumes.
+    if(!overReel){
+      // The archive fills the viewport and the workshop is hidden at this point,
+      // so native page scrolling has no destination. Route downward wheel input
+      // from the open stage to the workshop explicitly.
+      if(e.deltaY>0){
+        e.preventDefault();
+        if(typeof setStudioVisible==='function')setStudioVisible(true);
+      }
+      return;
+    }
     e.preventDefault();
     const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     target+=delta*(e.deltaMode===1?16:e.deltaMode===2?H:1)*.5/(ws+gap);
