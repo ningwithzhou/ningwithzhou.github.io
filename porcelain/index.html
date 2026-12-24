@@ -1330,6 +1330,10 @@ function lathe(p) {
       const radial=radialAt(vertices[i+1]),vertical=shape.height;
       // Only the first 768 columns of the studio texture belong to the body.
       vertices[i+6]*=.75;
+      // Sculpt meshes tag some accessory pieces as pearl/gilt material (>1.5).
+      // In the workshop every sculpted surface must accept the user's uploaded
+      // motif, including heads, hands, feet, and small attached details.
+      if(vertices[i+8]<=1.5)vertices[i+8]=1;
       vertices[i]*=radial;vertices[i+2]*=radial;vertices[i+1]=mid+(vertices[i+1]-mid)*vertical;
       const nx=vertices[i+3]/radial,ny=vertices[i+4]/vertical,nz=vertices[i+5]/radial,n=Math.hypot(nx,ny,nz)||1;
       vertices[i+3]=nx/n;vertices[i+4]=ny/n;vertices[i+5]=nz/n;
@@ -2664,11 +2668,22 @@ function binaryMotifCanvas(img,threshold,color){
  // their shadows stay transparent. Keep source luminance as gentle glaze shading.
  const cut=Math.max(170,Math.min(250,Number(threshold)||214));
  const satLow=.025+(cut-170)/80*.09,satHigh=satLow+.105;
+ let colorful=0,sampled=0;
+ for(let i=0;i<data.length;i+=64){
+   const high=Math.max(data[i],data[i+1],data[i+2]),low=Math.min(data[i],data[i+1],data[i+2]);
+   if(high&&((high-low)/high)>satLow+.04)colorful++;
+   sampled++;
+ }
+ const useColorMask=colorful/Math.max(1,sampled)>.018;
  for(let i=0;i<data.length;i+=4){
    const r=data[i],g=data[i+1],b=data[i+2],high=Math.max(r,g,b),low=Math.min(r,g,b);
    const saturation=high?((high-low)/high):0;
    const luminance=(.2126*r+.7152*g+.0722*b)/255;
-   const alpha=smoothstep(satLow,satHigh,saturation);
+   // Keep colorful subjects and dark monochrome artwork. The previous
+   // saturation-only mask made grayscale uploads completely transparent.
+   const chromatic=smoothstep(satLow,satHigh,saturation);
+   const monochrome=1-smoothstep(cut/255-.055,cut/255+.055,luminance);
+   const alpha=useColorMask?chromatic:monochrome;
    const shade=.72+Math.min(1,luminance)*.38;
    data[i]=Math.min(255,Math.round(rgb[0]*shade));
    data[i+1]=Math.min(255,Math.round(rgb[1]*shade));
