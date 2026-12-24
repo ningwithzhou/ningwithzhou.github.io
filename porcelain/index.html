@@ -170,7 +170,7 @@
 #bottom-view { float:right; margin-top:6px; }
 .studio-group { display:flow-root; }
 .studio-stage-panel { min-width:0; position:sticky; top:12px; }
-.studio-stage { position:relative; height:clamp(365px,62vh,590px); background:radial-gradient(ellipse at 50% 45%, #604c38, #332619 65%, #251b13); }
+.studio-stage { position:relative; height:clamp(365px,62vh,590px); background:radial-gradient(ellipse at 50% 45%, #604c38, #332619 65%, #251b13); touch-action:none; }
 #studio-canvas, #studio-fallback { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; }
 #studio-canvas { touch-action:none; user-select:none; cursor:grab; }
 #studio-canvas:active { cursor:grabbing; }
@@ -556,7 +556,7 @@
   .preview-toolbar small { margin-left:8px; color:#a39a8e; font-size:10px; }
   .preview-toolbar div { display:flex; gap:6px; }
   .preview-toolbar button { padding:5px 8px; border:1px solid #ebe5dc; border-radius:7px; color:#6a5e50; background:#fff; cursor:pointer; font-size:10px; }
-  .studio-stage { flex:1; min-height:390px; height:clamp(340px,50vh,600px); overflow:hidden; position:relative; border:1px solid #ece7df; border-radius:12px; background:radial-gradient(ellipse at 52% 48%,#fffdfa,#eee9e0 72%,#e6e0d6); }
+  .studio-stage { flex:1; min-height:390px; height:clamp(340px,50vh,600px); overflow:hidden; position:relative; border:1px solid #ece7df; border-radius:12px; background:radial-gradient(ellipse at 52% 48%,#fffdfa,#eee9e0 72%,#e6e0d6); touch-action:none; }
   #studio-canvas,#studio-fallback { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
   .stage-caption { position:absolute; z-index:2; top:14px; left:17px; right:17px; display:flex; justify-content:space-between; color:#71675b; font-size:10px; pointer-events:none; }
   .stage-caption span+span { color:#a49a8e; }
@@ -3387,12 +3387,13 @@ if(firingDialog){
 
 }
 
-function studioPointerDown(e){if(comparisonActive||(e.pointerType==='mouse'&&e.button!==0)||studioPointers.size>=2)return;studioCanvas.setPointerCapture(e.pointerId);studioPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});studioResume=performance.now()+1000}
+const studioInteractionTarget=$('studio-canvas').parentElement;
+function studioPointerDown(e){if(comparisonActive||(e.pointerType==='mouse'&&e.button!==0)||studioPointers.size>=2)return;studioInteractionTarget.setPointerCapture(e.pointerId);studioPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});studioResume=performance.now()+1000;e.preventDefault()}
 function studioSpan(){const[a,b]=studioPointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
-studioCanvas.addEventListener('pointerdown',studioPointerDown);
-studioCanvas.addEventListener('pointermove',e=>{const old=studioPointers.get(e.pointerId);if(!old)return;const before=studioPointers.size===2?studioSpan():0;studioPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(before)studioState.zoom=Math.min(2.5,Math.max(.68,studioState.zoom*studioSpan()/before));else{studioState.yaw+=(e.clientX-old.x)*.012;studioState.pitch=Math.min(1.35,Math.max(-Math.PI/2,studioState.pitch+(e.clientY-old.y)*.008))}requestStudioDraw()});
-for(const n of ['pointerup','pointercancel','lostpointercapture'])studioCanvas.addEventListener(n,e=>{if(studioPointers.delete(e.pointerId)){studioResume=performance.now()+900;requestStudioDraw()}});
-studioCanvas.addEventListener('wheel',e=>{if(comparisonActive)return;e.preventDefault();studioState.zoom=Math.min(2.5,Math.max(.68,studioState.zoom*Math.exp(-e.deltaY*.001)));studioResume=performance.now()+1000;requestStudioDraw()},{passive:false});
+studioInteractionTarget.addEventListener('pointerdown',studioPointerDown);
+studioInteractionTarget.addEventListener('pointermove',e=>{const old=studioPointers.get(e.pointerId);if(!old)return;const before=studioPointers.size===2?studioSpan():0;studioPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(before)studioState.zoom=Math.min(2.5,Math.max(.68,studioState.zoom*studioSpan()/before));else{studioState.yaw+=(e.clientX-old.x)*.012;studioState.pitch=Math.min(1.35,Math.max(-Math.PI/2,studioState.pitch+(e.clientY-old.y)*.008))}requestStudioDraw()});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])studioInteractionTarget.addEventListener(n,e=>{if(studioPointers.delete(e.pointerId)){studioResume=performance.now()+900;requestStudioDraw()}});
+studioInteractionTarget.addEventListener('wheel',e=>{if(comparisonActive)return;e.preventDefault();studioState.zoom=Math.min(2.5,Math.max(.68,studioState.zoom*Math.exp(-e.deltaY*.001)));studioResume=performance.now()+1000;requestStudioDraw()},{passive:false});
 studioCanvas.addEventListener('keydown',e=>{if(comparisonActive)return;if(e.key==='ArrowLeft')studioState.yaw-=.15;else if(e.key==='ArrowRight')studioState.yaw+=.15;else if(e.key==='ArrowUp')studioState.pitch=Math.min(1.3,studioState.pitch+.1);else if(e.key==='ArrowDown')studioState.pitch=Math.max(-Math.PI/2,studioState.pitch-.1);else if(e.key==='+'||e.key==='=')studioState.zoom=Math.min(2.5,studioState.zoom*1.12);else if(e.key==='-')studioState.zoom=Math.max(.68,studioState.zoom/1.12);else return;e.preventDefault();requestStudioDraw()});
 $('pattern-color').addEventListener('input',e=>{studioState.patternColor=e.target.value;showStudioKnowledge('motif',studioState.motif);updateStudio('texture')});$('inscription').addEventListener('input',e=>{studioState.inscription=Array.from(e.target.value).slice(0,10).join('');e.target.value=studioState.inscription;$('char-count').textContent=Array.from(studioState.inscription).length+' / 10';showStudioKnowledge('finish','inscription');updateStudio('texture')});
 $('shape-reset').addEventListener('click',()=>{frontOfForm();studioState.handles=!!studioForms[studioState.blank].twin;studioState.shape={height:1,body:1,neck:1,mouth:1,foot:1};document.querySelectorAll('[data-shape]').forEach(r=>{r.value=1;$(`shape-${r.dataset.shape}-value`).textContent='100%'});showStudioKnowledge('shape',studioNames[studioState.blank]);updateStudio()});$('bottom-view').addEventListener('click',()=>{studioState.bottom=!studioState.bottom;if(studioState.bottom){studioState.yaw=0;studioState.pitch=-Math.PI/2;studioState.zoom=activeReferenceModel()?.id===26?2.5:1;studioResume=performance.now()+1200;showStudioKnowledge('finish','inscription')}else frontOfForm();$('bottom-view').textContent=studioState.bottom?'返回正面':'查看底部';requestStudioDraw()});
