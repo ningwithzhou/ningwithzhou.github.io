@@ -502,10 +502,12 @@
   .mini-tabs { display:flex; gap:15px; margin-bottom:13px; border-bottom:1px solid #eee9e2; }
   .studio .mini-tabs button { padding:7px 0 9px; border:0; border-bottom:2px solid transparent; background:transparent; color:#877d71; font-size:11px; cursor:pointer; }
   .studio .mini-tabs button.active { color:#322b23; border-color:#b84234; }
-  .image-layer-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .image-layer-list { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin-top:10px; }
   .image-layer-row { display:flex; align-items:center; gap:3px; padding:3px; border:1px solid #e7e0d5; border-radius:8px; background:#faf8f4; }
   .image-layer-row button { border:0; border-radius:5px; padding:4px 6px; color:#635647; background:transparent; cursor:pointer; font:inherit; font-size:11px; }
   .image-layer-row .image-layer-pick[aria-pressed="true"] { color:#a63c30; background:#f8ebe6; }
+  .image-layer-row .image-layer-pick { flex:1; text-align:left; }
+  .image-layer-row input[type="color"] { width:36px; height:28px; padding:2px; border:1px solid var(--studio-line,#ded6c9); border-radius:6px; background:transparent; cursor:pointer; }
   .image-layer-row button:disabled { opacity:.35; cursor:default; }
   .image-layer-controls { display:grid; gap:7px; margin-top:10px; }
   .image-layer-controls label { display:grid; grid-template-columns:1fr auto; gap:3px 8px; align-items:center; color:#675c4e; font-size:11px; }
@@ -1097,7 +1099,7 @@
         </nav>
         <aside class="studio-panel" aria-label="瓷器设计工具">
           <section class="studio-group tool-panel active" data-tool-panel="shape"><div class="panel-title"><span class="panel-kicker">FORM · 01</span><h2>选择器形</h2><p>选一件器物作为创作起点</p></div><div id="blank-options" class="blank-options" role="group" aria-label="选择器形"></div><div class="studio-group-inner"><div class="inspector-subhead"><h3>修坯 · 调整轮廓</h3><button type="button" class="quiet-button" id="shape-reset">恢复默认</button></div><div id="shape-controls" class="shape-controls"></div></div></section>
-          <section class="studio-group tool-panel" data-tool-panel="motif"><div class="panel-title"><span class="panel-kicker">DECORATION · 02</span><h2>绘制纹样</h2><p>为器身选择一笔东方意趣</p></div><div class="mini-tabs" role="group" aria-label="纹样分类"><button class="active" type="button" data-motif-category="recommended" aria-pressed="true">推荐</button><button type="button" data-motif-category="plant" aria-pressed="false">植物</button><button type="button" data-motif-category="landscape" aria-pressed="false">山水</button><button type="button" data-motif-category="traditional" aria-pressed="false">传统</button></div><div id="motif-options" class="motif-options" role="group" aria-label="选择纹样"></div><label class="color-input">纹样颜色 <input id="pattern-color" type="color" value="#213f82" aria-label="调整纹样颜色"></label><div class="upload-row"><label class="quiet-button upload-button" for="custom-image">＋ 添加自选纹样</label><input id="custom-image" type="file" accept="image/png,image/jpeg,image/webp" multiple><button type="button" class="quiet-button" id="clear-image">移除全部</button><span class="upload-status" id="upload-status" role="status">建议用透明底或浅色纯底的图片。</span></div><div id="image-layer-list" class="image-layer-list" aria-label="已添加的纹样图片"></div><div id="image-layer-controls" class="image-layer-controls"></div></section>
+          <section class="studio-group tool-panel" data-tool-panel="motif"><div class="panel-title"><span class="panel-kicker">DECORATION · 02</span><h2>绘制纹样</h2><p>为器身选择一笔东方意趣</p></div><div class="mini-tabs" role="group" aria-label="纹样分类"><button class="active" type="button" data-motif-category="recommended" aria-pressed="true">推荐</button><button type="button" data-motif-category="plant" aria-pressed="false">植物</button><button type="button" data-motif-category="landscape" aria-pressed="false">山水</button><button type="button" data-motif-category="traditional" aria-pressed="false">传统</button></div><div id="motif-options" class="motif-options" role="group" aria-label="选择纹样"></div><label class="color-input">传统纹样与落款颜色 <input id="pattern-color" type="color" value="#213f82" aria-label="调整传统纹样与落款颜色"></label><div class="upload-row"><label class="quiet-button upload-button" for="custom-image">＋ 添加自选纹样</label><input id="custom-image" type="file" accept="image/png,image/jpeg,image/webp" multiple><button type="button" class="quiet-button" id="clear-image">移除全部</button><span class="upload-status" id="upload-status" role="status">建议用透明底或浅色纯底的图片。</span></div><div id="image-layer-list" class="image-layer-list" aria-label="已添加的纹样图片"></div><div id="image-layer-controls" class="image-layer-controls"></div></section>
           <section class="studio-group tool-panel" data-tool-panel="glaze"><div class="panel-title"><span class="panel-kicker">GLAZE · 03</span><h2>选择釉色</h2><p>以釉色定下器物气韵</p></div><div id="glaze-options" class="choice-row" role="group" aria-label="选择釉色"></div></section>
           <section class="studio-group tool-panel" data-tool-panel="finish"><div class="panel-title"><span class="panel-kicker">DETAIL · 04</span><h2>装饰细节</h2><p>为作品添上个人印记</p></div><label class="toggle-row"><input id="handles-toggle" type="checkbox"> 添加一双耳饰</label>
             <section id="finish-options" class="studio-group-inner" aria-labelledby="finish-title">
@@ -2823,7 +2825,7 @@ function customTexture(model=shapedProfile()){
  x.imageSmoothingQuality='high';
  for(const layer of studioState.images||[]){
    const img=customImages.get(layer.id);if(!img?.complete||!img.naturalWidth)continue;
-   const motif=paintedSubject(img,layer.threshold??214,studioState.patternColor,glaze.rgb);
+   const motif=paintedSubject(img,layer.threshold??214,layer.color,glaze.rgb);
    if(motif.width<=0||motif.height<=0){
      if(selectedImageId===layer.id)$('upload-status').textContent='未识别到主体，请调节去底阈值或换用深色图案。';
      continue;
@@ -2889,14 +2891,24 @@ function renderImageLayers(){
  const list=$('image-layer-list'),controls=$('image-layer-controls');if(!list||!controls)return;
  list.replaceChildren();controls.replaceChildren();
  const layers=studioState.images||[];
+ if(layers.length)$('upload-status').textContent=`已添加 ${layers.length} 张。点击各行色块可单独调色。`;
+ else $('upload-status').textContent='建议用透明底或浅色纯底的图片。';
  layers.forEach((layer,index)=>{
    const row=document.createElement('div');row.className='image-layer-row';
    const pick=document.createElement('button');pick.type='button';pick.className='image-layer-pick';pick.textContent=`纹样 ${index+1}`;pick.setAttribute('aria-pressed',String(layer.id===selectedImageId));pick.addEventListener('click',()=>{selectedImageId=layer.id;renderImageLayers()});
+   const color=document.createElement('input');
+   color.type='color';color.value=layer.color;
+   color.title=`调整纹样 ${index+1} 的颜色`;color.setAttribute('aria-label',color.title);
+   color.addEventListener('input',()=>{
+     layer.color=color.value;
+     studioResume=performance.now()+6500;
+     updateStudio('texture');
+   });
    const up=document.createElement('button');up.type='button';up.className='image-layer-order';up.textContent='↑';up.title='上移一层';up.disabled=index===layers.length-1;up.addEventListener('click',()=>{[layers[index],layers[index+1]]=[layers[index+1],layers[index]];renderImageLayers();updateStudio('texture')});
    const down=document.createElement('button');down.type='button';down.className='image-layer-order';down.textContent='↓';down.title='下移一层';down.disabled=index===0;down.addEventListener('click',()=>{[layers[index],layers[index-1]]=[layers[index-1],layers[index]];renderImageLayers();updateStudio('texture')});
-   const remove=document.createElement('button');remove.type='button';remove.className='image-layer-remove';remove.textContent='×';remove.title='移除图片';remove.addEventListener('click',()=>{studioState.images=layers.filter(x=>x.id!==layer.id);customImages.delete(layer.id);selectedImageId=studioState.images[0]?.id||null;renderImageLayers();updateStudio('texture')});row.append(pick,up,down,remove);list.append(row);
+   const remove=document.createElement('button');remove.type='button';remove.className='image-layer-remove';remove.textContent='×';remove.title='移除图片';remove.addEventListener('click',()=>{studioState.images=layers.filter(x=>x.id!==layer.id);customImages.delete(layer.id);selectedImageId=studioState.images[0]?.id||null;renderImageLayers();updateStudio('texture')});row.append(pick,color,up,down,remove);list.append(row);
  });
- const layer=layers.find(x=>x.id===selectedImageId)||layers.at(-1);if(!layer){controls.innerHTML='<small>选好传统纹样后添加图片。主体会用纹样色勾边、晕染，底纹沿轮廓留白。</small>';return}
+ const layer=layers.find(x=>x.id===selectedImageId)||layers.at(-1);if(!layer){controls.innerHTML='<small>添加图片后，点击每张图旁的色块即可单独调色。</small>';return}
  selectedImageId=layer.id;
  const layerWidth=layer.width??layer.size??1,layerHeight=layer.height??layer.size??1;
  controls.innerHTML=`<label>底纹透入 <output>${Math.round((layer.blend??.08)*100)}%</output><input type="range" min="0" max="100" value="${Math.round((layer.blend??.08)*100)}" data-layer-prop="blend" aria-label="底纹透入"></label><label>横向拉伸 <output>${Math.round(layerWidth*100)}%</output><input type="range" min="8" max="140" value="${Math.round(layerWidth*100)}" data-layer-prop="width" aria-label="纹样横向拉伸"></label><label>纵向拉伸 <output>${Math.round(layerHeight*100)}%</output><input type="range" min="8" max="140" value="${Math.round(layerHeight*100)}" data-layer-prop="height" aria-label="纹样纵向拉伸"></label><label>去底阈值 <output>${Math.round(layer.threshold??214)}</output><input type="range" min="170" max="250" value="${Math.round(layer.threshold??214)}" data-layer-prop="threshold" aria-label="去底阈值"></label><label>环绕位置 <output>${Math.round(layer.x*100)}%</output><input type="range" min="0" max="100" value="${Math.round(layer.x*100)}" data-layer-prop="x" aria-label="器身环绕位置"></label><label>高度位置 <output>${Math.round(layer.y*100)}%</output><input type="range" min="8" max="92" value="${Math.round(layer.y*100)}" data-layer-prop="y" aria-label="器身高度位置"></label><label>主体浓度 <output>${Math.round((layer.opacity??1)*100)}%</output><input type="range" min="5" max="100" value="${Math.round((layer.opacity??1)*100)}" data-layer-prop="opacity" aria-label="纹样主体浓度"></label><label>形状 <select data-layer-prop="shape" aria-label="纹样形状"><option value="original">沿主体轮廓</option><option value="rounded">圆角方形</option><option value="circle">圆形</option><option value="diamond">菱形</option></select></label>`;
@@ -2904,7 +2916,9 @@ function renderImageLayers(){
  controls.querySelectorAll('[data-layer-prop]').forEach(input=>input.addEventListener('input',()=>{const prop=input.dataset.layerProp;studioResume=performance.now()+6500;layer[prop]=prop==='shape'?input.value:Number(input.value)/(prop==='x'||prop==='y'||prop==='width'||prop==='height'||prop==='opacity'||prop==='blend'?100:1);const out=input.parentElement.querySelector('output');if(out&&prop!=='shape')out.textContent=prop==='threshold'?`${Math.round(Number(input.value))}`:`${Math.round(Number(input.value))}%`;updateStudio('texture')}));
 }
 function loadImageLayers(layers=[]){
- customImages=new Map();studioState.images=Array.isArray(layers)?layers:[];
+ customImages=new Map();
+ // Older designs stored only the shared color. Copy it once for each image.
+ studioState.images=Array.isArray(layers)?layers.map(layer=>({...layer,color:layer.color||studioState.patternColor})):[];
  studioState.images.forEach(layer=>{const img=new Image();img.onload=()=>{customImages.set(layer.id,img);updateStudio('texture')};img.src=layer.data});
  selectedImageId=studioState.images.at(-1)?.id||null;renderImageLayers();
 }
@@ -2976,7 +2990,7 @@ function buildWorkshopControls(){
  renderMotifOptions('recommended');document.querySelectorAll('[data-motif-category]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-motif-category]').forEach(item=>{item.classList.toggle('active',item===tab);item.setAttribute('aria-pressed',String(item===tab))});renderMotifOptions(tab.dataset.motifCategory)}))
  $('studio-retry').addEventListener('click',()=>{meshDirty=true;textureDirty=true;studioReady=false;studioCanvas.style.visibility='visible';studioFallback.hidden=true;updateStudio()});
  $('handles-toggle').addEventListener('change',e=>{studioState.handles=e.target.checked;showStudioKnowledge('finish','handles');updateStudio()});
- $('custom-image').addEventListener('change',e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const available=Math.max(0,12-studioState.images.length);if(!available){$('upload-status').textContent='最多添加 12 张图片';return}const chosen=files.slice(0,available);let loaded=0;chosen.forEach(file=>{if(!file.type.startsWith('image/'))return;const failed=()=>{$('upload-status').textContent='图片无法读取，请换用 PNG、JPG 或 WebP。'};const reader=new FileReader();reader.onerror=failed;reader.onload=()=>{const img=new Image();img.onerror=failed;img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d'),scale=Math.min(900/img.width,900/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(1024-w)/2,(1024-h)/2,w,h);const data=c.toDataURL('image/webp',.84),id=`layer-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;studioState.images.push({id,data,width:1,height:1,shape:'original',opacity:1,blend:.08,threshold:214,x:.5,y:[6,7].includes(studioState.blank)?.5:.55});const stored=new Image();stored.onload=()=>{if(studioState.images.some(layer=>layer.id===id)){customImages.set(id,stored);frontOfForm();studioResume=performance.now()+6500;updateStudio('texture')}};stored.src=data;loaded++;selectedImageId=id;renderImageLayers();updateStudio('texture');$('upload-status').textContent=`已添加 ${loaded} 张。调低「底纹透入」可让主体更清晰。`};img.src=reader.result};reader.readAsDataURL(file)});e.target.value=''});
+ $('custom-image').addEventListener('change',e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;const available=Math.max(0,12-studioState.images.length);if(!available){$('upload-status').textContent='最多添加 12 张图片';return}const chosen=files.slice(0,available);chosen.forEach(file=>{if(!file.type.startsWith('image/'))return;const failed=()=>{$('upload-status').textContent='图片无法读取，请换用 PNG、JPG 或 WebP。'};const reader=new FileReader();reader.onerror=failed;reader.onload=()=>{const img=new Image();img.onerror=failed;img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d'),scale=Math.min(900/img.width,900/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(1024-w)/2,(1024-h)/2,w,h);const data=c.toDataURL('image/webp',.84),id=`layer-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;studioState.images.push({id,data,color:studioState.patternColor,width:1,height:1,shape:'original',opacity:1,blend:.08,threshold:214,x:.5,y:[6,7].includes(studioState.blank)?.5:.55});const stored=new Image();stored.onload=()=>{if(studioState.images.some(layer=>layer.id===id)){customImages.set(id,stored);frontOfForm();studioResume=performance.now()+6500;updateStudio('texture')}};stored.src=data;selectedImageId=id;renderImageLayers();updateStudio('texture')};img.src=reader.result};reader.readAsDataURL(file)});e.target.value=''});
  $('clear-image').addEventListener('click',()=>{$('custom-image').value='';studioState.images=[];customImages.clear();selectedImageId=null;$('upload-status').textContent='建议用透明底或浅色纯底的图片。';showStudioKnowledge('motif','none');renderImageLayers();updateStudio('texture')});renderImageLayers();renderSimilar();
 }
 function renderSimilar(){
@@ -3121,8 +3135,13 @@ function drawCollectionPoster(item,download=false){
   ctx.fillStyle='#d6c9ac';ctx.font='18px "Songti SC",serif';ctx.textAlign='center';ctx.fillText('一器一名　·　为日常留一件自己的瓷',540,984);ctx.textAlign='left';
   ctx.fillStyle='#37372f';ctx.font='44px "Songti SC",serif';ctx.fillText(item.name||'未命名瓷作',84,1110,700);
   ctx.fillStyle='#746e5e';ctx.font='21px "Songti SC",serif';ctx.fillText(`${shape}　·　${glaze.name}　·　${motif}`,88,1156,820);
-  const swatches=[['釉色',glaze.color,glaze.name],['纹样',s.patternColor||'#9ac2ea',motif]];
-  swatches.forEach(([label,color,name],i)=>{const x=90+i*350;ctx.fillStyle='#85775f';ctx.font='17px "Songti SC",serif';ctx.fillText(label,x,1238);ctx.beginPath();ctx.arc(x+16,1280,20,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#b4a889';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#5c5547';ctx.font='18px "Songti SC",serif';ctx.fillText(name,x+49,1287,245)});
+  const baseColor=s.patternColor||'#9ac2ea';
+  const colors=new Set((s.images||[]).map(layer=>layer.color||baseColor));
+  if(!colors.size||s.motif!=='none')colors.add(baseColor);
+  const swatches=[['釉色',[glaze.color],glaze.name],['纹样',[...colors],motif]];
+  swatches.forEach(([label,palette,name],i)=>{const x=90+i*350;ctx.fillStyle='#85775f';ctx.font='17px "Songti SC",serif';ctx.fillText(label,x,1238);const step=Math.PI*2/palette.length;
+   palette.forEach((color,j)=>{ctx.beginPath();ctx.moveTo(x+16,1280);ctx.arc(x+16,1280,20,j*step,(j+1)*step);ctx.fillStyle=color;ctx.fill()});
+   ctx.beginPath();ctx.arc(x+16,1280,20,0,Math.PI*2);ctx.strokeStyle='#b4a889';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#5c5547';ctx.font='18px "Songti SC",serif';ctx.fillText(name,x+49,1287,245)});
   ctx.strokeStyle='#b9a985';ctx.beginPath();ctx.moveTo(84,1354);ctx.lineTo(w-84,1354);ctx.stroke();ctx.fillStyle='#81755e';ctx.font='16px "Songti SC",serif';ctx.fillText('中国瓷色　·　器物、工艺与日常',86,1390);ctx.textAlign='right';ctx.fillText('作品由器物设计工坊生成',w-86,1390);ctx.textAlign='left';
   if(download){const a=document.createElement('a');a.download=`个人藏品海报-${item.name||'瓷作'}.png`;a.href=canvas.toDataURL('image/png');a.click()}
  });
