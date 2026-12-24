@@ -1331,7 +1331,9 @@ function lathe(p) {
     };
     for(let i=0;i<vertices.length;i+=stride){
       const radial=radialAt(vertices[i+1]),vertical=shape.height;
-      // Use one front projection across all parts of a sculptural form.
+      // A world-space projection gives every sculpted part the same shared
+      // composition. Per-part UVs repeat the complete image on each painted
+      // component, which produces several copies of the uploaded subject.
       if(p.projectSubject){
         vertices[i+6]=.75*(vertices[i]-minX)/(maxX-minX);
         vertices[i+7]=(maxY-vertices[i+1])/span;
