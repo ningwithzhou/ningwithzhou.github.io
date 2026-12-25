@@ -54,6 +54,7 @@ body:not(:has(.workshop:not([hidden]))) { background:var(--reel-paper) }
 #reel-floor,#archive footer { display:none }
 #reel-shelf { position:absolute; left:0; right:0; bottom:4svh; height:calc(var(--H) + 100px);
   width:100%; perspective:none; touch-action:pan-y pinch-zoom; z-index:10; cursor:grab }
+#reel-shelf:active, #reel-shelf:active .reel-tape>div { cursor:grabbing }
 #reel-stage,.reel-tape { position:absolute; width:0; height:0; transform-style:preserve-3d }
 #reel-stage { bottom:0; left:50% }
 .reel-tape>div {
@@ -101,20 +102,6 @@ h1.reel-mask { font:600 var(--title)/1.12 "Songti SC","Noto Serif CJK SC",serif;
 .reel-make-row button:hover { background:#356c61; border-color:#356c61 }
 .reel-make-row button:focus-visible,.studio-inspiration button:focus-visible { outline:2px solid #a34f3d; outline-offset:3px }
 #archive footer { bottom:min(2.7svh,24px); font-size:clamp(9px,1.26svh,10.5px) }
-#reel-pointer { display:none }
-@media(min-width:768px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  body.reel-tracking :is(#archive,.reel-bar),body.reel-tracking :is(#archive,.reel-bar) * { cursor:none }
-  .reel-tracking #reel-pointer { position:fixed; display:grid; place-items:center; z-index:100; width:58px; height:58px; top:-29px; left:-29px; pointer-events:none; color:#141414 }
-  #reel-pointer::before,#reel-pointer::after { content:""; position:absolute; border-radius:50%; transition:transform .5s var(--reel-ease),background-color .4s,border-color .4s }
-  #reel-pointer::before { inset:0; border:1.5px solid }
-  #reel-pointer::after { width:6px; height:6px; background:currentColor }
-  #reel-pointer span { color:white; font:600 10px/1.5 var(--reel-font); text-align:center; letter-spacing:.1em; transform:scale(0); transition:transform .45s var(--reel-ease) }
-  #reel-pointer.open::before { transform:scale(1.75); background:var(--reel-blue); border-color:var(--reel-blue) }
-  #reel-pointer.open span { transform:scale(1) }
-  #reel-pointer.spine::before { transform:scale(.72) }
-  #reel-pointer.btn::before { transform:scale(.55) }
-  #reel-pointer:is(.btn,.open)::after { transform:scale(0) }
-}
 @media(max-width:767px) {
   :root { --rim:16px }
   #archive { --H:min(54vw,25svh); --cy:64%; --title:clamp(42px,11vw,64px); min-height:540px }
